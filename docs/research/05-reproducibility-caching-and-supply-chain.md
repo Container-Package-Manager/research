@@ -43,7 +43,7 @@ When generalizing `ctpm`'s single-base canonical hasher (`ctpm-build-v1`) into a
 * **Keyless Signing & Transparency Logs (`[@sigstore2024docs]`):** Sigstore (Cosign + Fulcio certificate authority + Rekor transparency log) uses OIDC identity tokens and ephemeral signing keys to attach verifiable, publicly auditable provenance signatures to OCI artifacts without requiring end users to manage long-lived keypairs.
 * **Kernel-Enforced File Integrity (`[@larsson2023composefs]`):** When using the `composefs` backend, signing the single compact EROFS superblock digest transitively protects every file in the composed multi-base tree via kernel `fs-verity`, preventing post-pull tampering in user-writable storage.
 
-### Multi-Maintainer Delegations & Package Governance (`[@tuf2024spec; @flathub2024governance; @sigstore2024docs]`)
+### Multi-Maintainer Delegations, Composable SBOMs, & Package Governance (`[@tuf2024spec; @flathub2024governance; @trustify2024docs; @sigstore2024docs]`)
 
 * **TUF Separation of Duties & Partial Trust Delegations (`[@tuf2024spec]`):** The Update Framework (TUF) protects package repositories against key compromise, replay, freeze, and mix-and-match attacks by splitting trust across `Root`, `Targets`, `Snapshot`, and `Timestamp` roles. Crucially, the `Targets` role supports **partial trust delegation**—delegating authority for specific package paths to independent maintainer keys (or sub-repositories) with instant revocation—so compromising one delegated app maintainer cannot tamper with unrelated packages or shared core runtimes [@tuf2024spec].
 * **Flathub Per-App Repos, Linter, Permission Moderation, & Upstream Verification (`[@flathub2024governance]`):** Flathub demonstrates four battle-tested governance patterns directly applicable to `cpm`:
@@ -51,6 +51,7 @@ When generalizing `ctpm`'s single-base canonical hasher (`ctpm-build-v1`) into a
   2. **Automated Permission Diff Separate from Code Review:** Every PR runs both `flatpak-builder-lint` (`manifest` and `repo` checks) and a separate `flathub/permissions` check that posts the exact **permission diff** on the PR. Crucially, **GitHub PR code-review approval does not approve permission changes**—dedicated moderators review permission expansions independently [@flathub2024governance].
   3. **Controlled Update Automation:** Verified apps can use automated update checkers and controlled automerge to prevent stale packages without overwhelming CI infrastructure [@flathub2024governance].
   4. **Cryptographic Upstream Verification:** Developers prove upstream ownership of reverse-DNS app IDs (`com.example.App`) via HTTPS `.well-known` tokens or DNS TXT records [@flathub2024governance], which in `cpm` pairs naturally with Sigstore OIDC repo-identity verification [@sigstore2024docs].
+* **Composable Per-Mixin SBOMs, Vulnerability Advisories, & VEX Attribution (`[@trustify2024docs; @sigstore2024docs]`):** Open-source supply-chain platforms such as **Trustify** (the Rust-based upstream of Red Hat Trusted Profile Analyzer under `guacsec/trustify`) ingest CycloneDX JSON (versions 1.3–1.7) and SPDX SBOMs, cross-reference Package URLs (`pURL`) and CPEs against vulnerability advisories from Red Hat, GHSA, NVD, and OSV, and evaluate CSAF/VEX exploitability statements [@trustify2024docs]. In traditional monolithic OCI containers, every image duplicates shared runtimes and must be scanned and rebuilt independently when a CVE occurs. In `cpm`, each `core_base`, `mixin` (e.g., `python-3.12`, `qt6-wayland`, `cuda-12.6`), and `pkg_upper` layer carries its own Sigstore-signed CycloneDX/SPDX SBOM attestation [@sigstore2024docs; @trustify2024docs]; a package's complete SBOM is the deterministic DAG union of its pinned layer nodes in `cpm.lock`.
 
 ## Same-Level Peer Alternatives to Test Against
 
@@ -88,6 +89,7 @@ Supporting both **multiple OS release targets** (`fedora-42`, `fedora-43`, `debi
    * **`LOW` (Fast-Track / Auto-Merge Eligible):** Version or OCI digest bump with **zero** `[sandbox]` or `[host_requirements]` expansion, unchanged upstream Sigstore OIDC identity, and passing `cpm-lint` + conflict checks—preventing update starvation.
    * **`MEDIUM` (Delegated Maintainer Review):** New app graduating from upstream repo under strict default-deny `portal`/`scoped-cli` sandbox, or adding a scoped portal entitlement / `network` / `dri`.
    * **`HIGH` (Security-Moderator Gate):** Weakening sandbox isolation (broad host/home filesystem mounts, raw `x11`, unrestricted D-Bus, privileged devices) or transferring source repo/registry ownership—blocked from routine code-review merge and surfaced prominently in `cpm audit` / `cpm diff`.
+6. **Per-Mixin SBOM Composition & Single-Mixin CVE Remediation (`[A-RES-05-6]`):** By indexing per-layer CycloneDX/SPDX SBOMs (`pURL`s) and CSAF/VEX advisories via a Trustify-compatible model [@trustify2024docs], `cpm audit` can immediately identify the exact blast radius of a vulnerable mixin across all installed generations—and promoting a single patched mixin layer through `staging` $\rightarrow$ `stable` remediates the CVE across every dependent package without rebuilding untouched application upper layers.
 
 ## Assumptions
 
@@ -96,6 +98,7 @@ Supporting both **multiple OS release targets** (`fedora-42`, `fedora-43`, `debi
 - [ ] **Active:** `[A-RES-05-3]` Enforcing `SOURCE_DATE_EPOCH` and sorted tar metadata (`buildah --timestamp`) produces reproducible OCI layer `diff_id` digests across independent rebuilds of deterministic package recipes. #assumption
 - [ ] **Active:** `[A-RES-05-4]` Separating `cpm-core-bases` (shared `releases/` and `mixins/`) from a TUF-signed machine-generated catalog over per-app/upstream Git+OCI repos achieves cross-repo mixin deduplication, zero superproject Git-submodule noise, and lossless `app_id`-preserving source migration (`cpm migrate`). #assumption
 - [ ] **Active:** `[A-RES-05-5]` Running an automated deterministic permission-diff analyzer (`LOW`/`MEDIUM`/`HIGH`) that decouples zero-permission-diff updates from human security-moderator gates eliminates routine update backlogs while blocking 100% of unreviewed sandbox weakenings. #assumption
+- [ ] **Active:** `[A-RES-05-6]` Attaching per-layer CycloneDX/SPDX SBOMs (`pURL`s) to independent base and mixin nodes allows `cpm` and supply-chain analyzers (such as Trustify / RHTPA) to derive full-package SBOMs via DAG composition and remediate shared-runtime CVEs across all dependent packages by promoting a single patched mixin layer without rebuilding untouched application upper layers. #assumption
 
 ## What Was Tried
 
@@ -104,8 +107,8 @@ Supporting both **multiple OS release targets** (`fedora-42`, `fedora-43`, `debi
 
 ## Conclusions
 
-* **From Literature (`[@dolstra2004nix; @lamb2022reproducible; @sigstore2024docs; @tuf2024spec; @flathub2024governance; @larsson2023composefs]`):** Combining Nix-style input-addressed cache keys with `SOURCE_DATE_EPOCH` normalization, Sigstore keyless verification, `composefs`/`fs-verity` integrity, TUF partial-trust delegations, and Flathub's separated build vs. permission-moderation pipeline addresses both technical reproducibility and multi-maintainer ecosystem governance.
-* **For `cpm`:** Generalizing `ctpm-build-v1` into `cpm-build-v2` and adopting `RepoGov::TieredFederatedIndex` + automated PR permission-diff classification (`[A-RES-05-1]`–`[A-RES-05-5]`) scales multi-repo OCI packaging without Git-submodule churn or update bottlenecks ([[adr/006-federated-multi-repo-governance-and-permission-diff-ci|ADR-006]]).
+* **From Literature (`[@dolstra2004nix; @lamb2022reproducible; @sigstore2024docs; @tuf2024spec; @flathub2024governance; @trustify2024docs; @larsson2023composefs]`):** Combining Nix-style input-addressed cache keys with `SOURCE_DATE_EPOCH` normalization, Sigstore keyless verification, `composefs`/`fs-verity` integrity, TUF partial-trust delegations, Flathub's separated build vs. permission-moderation pipeline, and Trustify-style CycloneDX/SPDX SBOM + CSAF/VEX advisory matching addresses both technical reproducibility and multi-maintainer ecosystem supply-chain governance.
+* **For `cpm`:** Generalizing `ctpm-build-v1` into `cpm-build-v2` and adopting `RepoGov::TieredFederatedIndex` + automated PR permission-diff classification + composable per-mixin SBOM/VEX tracking (`[A-RES-05-1]`–`[A-RES-05-6]`) scales multi-repo OCI packaging without Git-submodule churn or update bottlenecks ([[adr/006-federated-multi-repo-governance-and-permission-diff-ci|ADR-006]]).
 
 ## Revision Log
 
@@ -114,3 +117,4 @@ Supporting both **multiple OS release targets** (`fedora-42`, `fedora-43`, `debi
 | 2026-12-06 | Initialized reproducibility, canonical DAG hashing, binary caching, and Sigstore chapter | Repo initialization |
 | 2026-12-06 | Added multi-repo governance topology comparison (including Git submodule noise analysis), TUF delegations, Flathub-inspired PR permission-diff CI, upstream incubation, and `app_id`-preserving source migration | [[adr/006-federated-multi-repo-governance-and-permission-diff-ci\|ADR-006]] |
 | 2026-12-06 | Added layer-aware cache-first channel promotion (`staging` $\rightarrow$ `unstable` $\rightarrow$ `stable`) and per-package stability vs. cutting-edge channel mixing | [[adr/006-federated-multi-repo-governance-and-permission-diff-ci\|ADR-006]] |
+| 2026-12-06 | Added composable per-mixin CycloneDX/SPDX SBOMs, CSAF/VEX attribution, and Trustify (RHTPA) CVE blast-radius tracking (`[A-RES-05-6]`) | [[adr/006-federated-multi-repo-governance-and-permission-diff-ci\|ADR-006]] |

@@ -49,6 +49,7 @@ aliases:
 | `[@xdgdbusproxy2024docs]` | `xdg-dbus-proxy(1)`: Filtering Proxy for D-Bus Connections | GitHub Docs (`flatpak/xdg-dbus-proxy`) (2024) | https://github.com/flatpak/xdg-dbus-proxy | `xdgdbusproxy2024docs.pdf` | `xdgdbusproxy2024docs.html` | LGPL-2.1+ / Public Docs |
 | `[@tuf2024spec]` | The Update Framework (TUF) Specification | CNCF / Linux Foundation (2024) | https://theupdateframework.github.io/specification/latest/ | `tuf2024spec.pdf` | `tuf2024spec.html` | CC-BY-4.0 / Public Spec |
 | `[@flathub2024governance]` | Flathub Documentation: Submission, Maintenance, Permission Moderation, Verification & Linter | Flathub Docs (2024) | https://docs.flathub.org/docs/for-app-authors/submission | `flathub2024governance.pdf` | `flathub2024governance.html` | CC-BY-SA-4.0 / Public Docs |
+| `[@trustify2024docs]` | Trustify (RHTPA Upstream): SBOM (CycloneDX/SPDX), Advisory & VEX Supply-Chain Platform | GitHub Docs (`guacsec/trustify`) (2024) | https://github.com/guacsec/trustify | `trustify2024docs.pdf` | `trustify2024docs.html` | Apache-2.0 / Public Docs |
 
 ## Chapter-to-Citation Cross-Reference
 
@@ -56,8 +57,8 @@ aliases:
 * [[research/02-multi-base-layer-composition-and-dedup]]: `[@oci2023imagespec]`, `[@overlayfs2024kernel]`, `[@larsson2023composefs]`, `[@podman2024storage]`, `[@harter2016slacker]`, `[@chen2022starlight]`, `[@walters2023ostree]`
 * [[research/03-runtime-detachment-and-podman-isolation]]: `[@walsh2021podmaninpodman]`, `[@podman2024storage]`, `[@podman2024containersconf]`, `[@oci2023runtimespec]`, `[@podman2024quadlet]`, `[@flatpak2024installations]`, `[@larsson2018flatpak]`, `[@bubblewrap2024docs]`, `[@crun2024docs]`
 * [[research/04-host-integration-desktop-and-security]]: `[@larsson2018flatpak]`, `[@flatpak2024installations]`, `[@flatpak2024sandbox]`, `[@xdgportal2024docs]`, `[@xdgdbusproxy2024docs]`, `[@flathub2024governance]`, `[@bubblewrap2024docs]`, `[@crun2024docs]`, `[@larsson2023composefs]`, `[@distrobox2024docs]`, `[@podman2024quadlet]`, `[@podman2024containersconf]`, `[@oci2023runtimespec]`
-* [[research/05-reproducibility-caching-and-supply-chain]]: `[@dolstra2004nix]`, `[@lamb2022reproducible]`, `[@sigstore2024docs]`, `[@tuf2024spec]`, `[@flathub2024governance]`, `[@larsson2023composefs]`, `[@oci2023imagespec]`
-* [[research/06-benchmarking-and-evaluation-methodology]]: `[@harter2016slacker]`, `[@chen2022starlight]`, `[@podman2024storage]`, `[@podman2024containersconf]`, `[@larsson2023composefs]`, `[@walsh2021podmaninpodman]`, `[@flatpak2024installations]`, `[@flatpak2024sandbox]`, `[@xdgportal2024docs]`, `[@xdgdbusproxy2024docs]`, `[@flathub2024governance]`, `[@tuf2024spec]`, `[@bubblewrap2024docs]`, `[@crun2024docs]`
+* [[research/05-reproducibility-caching-and-supply-chain]]: `[@dolstra2004nix]`, `[@lamb2022reproducible]`, `[@sigstore2024docs]`, `[@tuf2024spec]`, `[@flathub2024governance]`, `[@trustify2024docs]`, `[@larsson2023composefs]`, `[@oci2023imagespec]`
+* [[research/06-benchmarking-and-evaluation-methodology]]: `[@harter2016slacker]`, `[@chen2022starlight]`, `[@podman2024storage]`, `[@podman2024containersconf]`, `[@larsson2023composefs]`, `[@walsh2021podmaninpodman]`, `[@flatpak2024installations]`, `[@flatpak2024sandbox]`, `[@xdgportal2024docs]`, `[@xdgdbusproxy2024docs]`, `[@flathub2024governance]`, `[@tuf2024spec]`, `[@trustify2024docs]`, `[@bubblewrap2024docs]`, `[@crun2024docs]`
 
 ## Optional Private PDF Submodule (`citations/pdfs/`)
 

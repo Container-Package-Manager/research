@@ -40,7 +40,7 @@ Because `cpm` distributes packages as standard OCI images (e.g., on `ghcr.io`) b
    * **Tier 3 (Upstream Self-Hosted Repos on `ghcr.io` / Git):** New apps incubate in their own upstream Git + OCI repositories first, referencing Tier-1 shared mixins so they still deduplicate with official packages, with optional upstream verification via Sigstore OIDC / domain verification [@sigstore2024docs; @flathub2024governance].
 2. **Canonical `app_id` Keying for Lossless Migration & Auditability:**
    * Persistent data volumes live at `~/.local/share/cpm/volumes/<app_id>/`, decoupled from source repo or maintainer name.
-   * `cpm audit` / `cpm diff` reports exact Git commit SHA, OCI digest, Sigstore OIDC identity, and `[sandbox]`/`[host_requirements]` diffs before activation; `cpm migrate <app_id> --to official` switches an incubating upstream app to a curated catalog in one command with zero data loss.
+   * `cpm audit` / `cpm diff` reports exact Git commit SHA, OCI digest, Sigstore OIDC identity, and `[sandbox]`/`[host_requirements]` diffs before activation, and resolves DAG-composed CycloneDX/SPDX SBOMs (`pURL`s) and CSAF/VEX advisories (compatible with Trustify / RHTPA [@trustify2024docs]) so shared-runtime CVEs can be attributed and remediated by promoting a single patched mixin layer through `staging` $\rightarrow$ `stable`; `cpm migrate <app_id> --to official` switches an incubating upstream app to a curated catalog in one command with zero data loss.
 3. **Cache-First Channel Promotion (`staging` $\rightarrow$ `unstable` $\rightarrow$ `stable`) & Per-Package Channel Mixing:**
    * Base and mixin updates land on `staging` first; CI builds, conflict-checks, signs, and publishes all updated OCI layers to the binary cache before advancing `unstable` (cutting edge) and, after soak verification, `stable` via atomic TUF `Snapshot`/`Timestamp` metadata [@tuf2024spec; @sigstore2024docs].
    * Because multi-base OCI layers isolate package dependencies cleanly, users tracking `stable` globally can selectively override individual packages onto `unstable` without destabilizing the rest of their profile.
@@ -58,6 +58,7 @@ Because `cpm` distributes packages as standard OCI images (e.g., on `ghcr.io`) b
 * Keeps routine app updates fast (preventing security-update stagnation) while enforcing 100% review coverage on sandbox escalations.
 * Preserves multi-base OCI layer deduplication even for third-party / incubating upstream repos by anchoring shared mixins in Tier-1 `cpm-core-bases`.
 * Makes maintainer transfers and upstream $\rightarrow$ official graduations completely transparent to end users (`app_id`-keyed volumes).
+* Enables O(1) shared-runtime CVE blast-radius identification and single-mixin remediation across all dependent packages via per-layer CycloneDX/SPDX SBOM + CSAF/VEX attribution [@trustify2024docs], without rescanning or rebuilding untouched application layers.
 
 ### Negative / Trade-offs
 

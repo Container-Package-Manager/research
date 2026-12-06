@@ -97,6 +97,7 @@ Each `cpm.toml` declares host release/arch (`"auto"` or explicit), binary cache 
 * Resolved `core_base` digest (`PinnedOciRef`)
 * Ordered list of resolved `mixin` digests
 * Canonical `cpm-build-v2` `build_hash` (64 lowercase hex)
+* Signed per-layer CycloneDX/SPDX SBOM attestation references for `core_base`, each `mixin`, and the package upper layer [@sigstore2024docs; @trustify2024docs]
 * Local detached store tag / `composefs` superblock digest and pre-materialized bundle manifest
 
 ## 4. Multi-Source Federation, Release Branches, Upstream Incubation & Source Migration
@@ -146,7 +147,7 @@ flowchart LR
 ```
 
 1. **Upstream-First Incubation:** App authors can host `pkg.toml` + `Containerfile` in their own Git repository, publish signed OCI layers to `ghcr.io/<org>/<app>` referencing Tier-1 `cpm-core-bases` mixins (preserving cross-repo deduplication), and ship to users immediately before submitting to a curated catalog.
-2. **User Auditability (`cpm audit` & `cpm diff`):** Before activating any update or new source, `cpm` displays the exact Git commit SHA, OCI registry digest, Sigstore OIDC identity [@sigstore2024docs], and a highlighted diff of `[sandbox]` permissions and `[host_requirements]`.
+2. **User Auditability & Composable SBOM/VEX Attribution (`cpm audit` & `cpm diff`):** Before activating any update or new source, `cpm` displays the exact Git commit SHA, OCI registry digest, Sigstore OIDC identity [@sigstore2024docs], and a highlighted diff of `[sandbox]` permissions and `[host_requirements]`. Furthermore, because each pinned `core_base`, `mixin`, and package digest references a signed CycloneDX/SPDX SBOM (`pURL`), `cpm audit` can compose full-package SBOMs across the layer DAG and query Trustify/RHTPA-compatible advisory & CSAF/VEX feeds [@trustify2024docs] to pinpoint CVE blast radius down to the exact shared mixin.
 3. **Lossless Upstream Migration (`cpm migrate <app_id> --to official`):** Because persistent app state is stored strictly under `~/.local/share/cpm/volumes/<app_id>/` (keyed by canonical reverse-DNS `app_id`, never by source repo or maintainer name), graduating an installed app from an incubating upstream repo to `official`—or transferring maintainers between repositories—updates only the package source binding while preserving user data and auditing any permission delta.
 4. **Cache-First Channel Promotion (`staging` $\rightarrow$ `unstable` $\rightarrow$ `stable`):** Base and mixin updates on `cpm-core-bases` land on `staging` first; CI builds, conflict-checks, signs, and pushes the OCI layers to the binary cache before fast-forwarding `unstable` (cutting edge) and subsequently `stable`. Because each package runs in its own composed OCI layer DAG, users can stay on `stable` globally while opting individual apps into `unstable` without risking host instability—and without $B \times S$ Git-submodule branch churn.
 
