@@ -45,6 +45,15 @@ function collectMarkdownFiles(dir: string): string[] {
   return results.sort();
 }
 
+function estimateReadingMinutes(rawBody: string): number {
+  const plain = rawBody
+    .replace(/```[\s\S]*?```/g, " ")
+    .replace(/[#*_`>|[\]()]/g, " ")
+    .trim();
+  const words = plain ? plain.split(/\s+/).length : 0;
+  return Math.max(1, Math.round(words / 220));
+}
+
 export function discoverPages(
   repoRoot: string,
   docsRoot: string
@@ -80,6 +89,7 @@ export function discoverPages(
       frontmatter,
       rawBody: body,
       headings: [],
+      readingMinutes: estimateReadingMinutes(body),
     };
     pages.push(entry);
 
@@ -126,9 +136,9 @@ export function buildNavigationGroups(pages: PageEntry[]): NavGroup[] {
 
   const archOrder = [
     "docs/architecture/overview-and-dataflow.md",
-    "docs/architecture/c-ops-table-boundary.md",
-    "docs/architecture/swappable-policy-traits.md",
-    "docs/architecture/allocator-and-reclaim-safety.md",
+    "docs/architecture/multi-base-layer-graph.md",
+    "docs/architecture/runtime-detachment-boundary.md",
+    "docs/architecture/git-repo-and-generation-model.md",
   ];
   const archItems = filterBy((p) =>
     p.repoRelPath.startsWith("docs/architecture/")
@@ -178,7 +188,7 @@ export function buildNavigationGroups(pages: PageEntry[]): NavGroup[] {
       items: expItems,
     },
     {
-      title: "Citations & PDFs",
+      title: "Citations & Sources",
       badge: String(citationItems.length),
       items: citationItems,
     },

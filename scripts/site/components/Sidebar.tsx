@@ -36,14 +36,17 @@ export function Sidebar(props: {
         </div>
 
         <ul
-          class="menu menu-md px-3 py-4 gap-1 w-full"
+          class="menu menu-md px-3 py-4 gap-1.5 w-full"
           aria-label="Knowledge Base Navigation"
         >
           {navGroups.map((group, groupIdx) => (
             <li key={group.title}>
               <details open data-nav-group={String(groupIdx)}>
-                <summary class="font-mono text-xs font-bold uppercase tracking-wider text-base-content">
-                  {group.title}
+                <summary class="font-mono text-xs font-bold uppercase tracking-wider text-base-content/80 py-2">
+                  <span class="flex-1">{group.title}</span>
+                  <span class="badge badge-ghost badge-xs font-mono text-base-content/60">
+                    {group.badge}
+                  </span>
                 </summary>
                 <ul class="mt-1 space-y-0.5">
                   {group.items.map((item, idx) => {
@@ -62,10 +65,10 @@ export function Sidebar(props: {
                       <li key={item.outRelHtmlPath}>
                         <a
                           href={href}
-                          class={`flex items-baseline gap-2 text-sm leading-snug py-2 text-base-content ${
+                          class={`flex items-baseline gap-2 text-[0.875rem] leading-snug py-2 rounded-lg transition-colors ${
                             isActive
-                              ? "active font-semibold border-l-2 border-primary"
-                              : ""
+                              ? "active bg-primary/10 text-primary font-semibold border-l-2 border-primary"
+                              : "text-base-content/85 hover:text-base-content"
                           }`}
                         >
                           <span class="font-mono text-xs font-semibold text-primary shrink-0">

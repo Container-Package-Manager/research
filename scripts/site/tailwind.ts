@@ -14,6 +14,27 @@ export async function compileTailwindCss(
 @tailwind components;
 @tailwind utilities;
 
+@layer base {
+  html {
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: oklch(var(--b3));
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: oklch(var(--bc) / 0.35);
+  }
+}
+
 /* Bind @tailwindcss/typography (.prose) directly to DaisyUI's high-contrast theme variables */
 .prose {
   --tw-prose-body: oklch(var(--bc));
@@ -21,40 +42,80 @@ export async function compileTailwindCss(
   --tw-prose-lead: oklch(var(--bc));
   --tw-prose-links: oklch(var(--p));
   --tw-prose-bold: oklch(var(--bc));
-  --tw-prose-counters: oklch(var(--bc));
-  --tw-prose-bullets: oklch(var(--bc));
+  --tw-prose-counters: oklch(var(--bc) / 0.65);
+  --tw-prose-bullets: oklch(var(--p) / 0.65);
   --tw-prose-hr: oklch(var(--b3));
   --tw-prose-quotes: oklch(var(--bc));
   --tw-prose-quote-borders: oklch(var(--p));
-  --tw-prose-captions: oklch(var(--bc));
+  --tw-prose-captions: oklch(var(--bc) / 0.65);
   --tw-prose-code: oklch(var(--bc));
   --tw-prose-pre-code: oklch(var(--bc));
   --tw-prose-pre-bg: oklch(var(--b2));
   --tw-prose-th-borders: oklch(var(--b3));
   --tw-prose-td-borders: oklch(var(--b3));
   color: oklch(var(--bc));
-  font-size: 1rem;
-  line-height: 1.75;
+  font-size: 1.05rem;
+  line-height: 1.8;
 }
 
 .prose :where(p, li, td, th, strong, h1, h2, h3, h4) {
   color: oklch(var(--bc));
 }
 
+.prose :where(p) {
+  margin-top: 1.15em;
+  margin-bottom: 1.15em;
+}
+
+.prose :where(li) {
+  margin-top: 0.4em;
+  margin-bottom: 0.4em;
+}
+
+.prose :where(h1) {
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  margin-top: 0;
+  margin-bottom: 1.25rem;
+}
+
+.prose :where(h2) {
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  margin-top: 2.75rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid oklch(var(--b3));
+}
+
+.prose :where(h3) {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
+}
+
 .prose :where(a):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
   color: oklch(var(--p));
   font-weight: 500;
   text-decoration: underline;
-  text-underline-offset: 3px;
+  text-decoration-color: oklch(var(--p) / 0.35);
+  text-underline-offset: 4px;
+  transition: text-decoration-color 0.15s ease;
+}
+
+.prose :where(a):not(:where([class~="not-prose"], [class~="not-prose"] *)):hover {
+  text-decoration-color: oklch(var(--p));
 }
 
 .prose :where(code):not(:where([class~="not-prose"], [class~="not-prose"] *, pre *)) {
   background-color: oklch(var(--b2));
   color: oklch(var(--bc));
   border: 1px solid oklch(var(--b3));
-  border-radius: 0.3rem;
-  padding: 0.15rem 0.4rem;
-  font-size: 0.875em;
+  border-radius: 0.375rem;
+  padding: 0.12rem 0.38rem;
+  font-size: 0.86em;
   font-weight: 500;
 }
 
@@ -73,34 +134,39 @@ export async function compileTailwindCss(
   color: oklch(var(--p));
 }
 
-.prose :where(h2) {
-  padding-bottom: 0.4rem;
-  border-bottom: 1px solid oklch(var(--b3));
-}
-
 .prose :where(table) {
-  font-size: 0.9375rem;
+  font-size: 0.925rem;
   line-height: 1.6;
-  border: 1px solid oklch(var(--b3));
+  margin: 0;
 }
 
 .prose :where(thead th) {
   background-color: oklch(var(--b2));
   color: oklch(var(--bc));
-  padding: 0.75rem 1rem;
+  padding: 0.8rem 1rem;
   font-weight: 600;
-  border-bottom: 2px solid oklch(var(--b3));
+  font-size: 0.85rem;
+  letter-spacing: 0.01em;
+  border-bottom: 1px solid oklch(var(--b3));
 }
 
 .prose :where(tbody td) {
   color: oklch(var(--bc));
-  padding: 0.75rem 1rem;
+  padding: 0.8rem 1rem;
   vertical-align: top;
-  border-bottom: 1px solid oklch(var(--b3));
+  border-bottom: 1px solid oklch(var(--b3) / 0.7);
+}
+
+.prose :where(tbody tr:last-child td) {
+  border-bottom: none;
 }
 
 .prose :where(tbody tr:nth-child(even)) {
-  background-color: oklch(var(--b2) / 0.55);
+  background-color: oklch(var(--b2) / 0.45);
+}
+
+.prose :where(tbody tr:hover) {
+  background-color: oklch(var(--p) / 0.05);
 }
 `;
 
@@ -112,7 +178,24 @@ export async function compileTailwindCss(
         path.join(distRoot, "**/*.html"),
       ],
       theme: {
-        extend: {},
+        extend: {
+          fontFamily: {
+            sans: [
+              "Inter",
+              "ui-sans-serif",
+              "system-ui",
+              "-apple-system",
+              "sans-serif",
+            ],
+            mono: [
+              "JetBrains Mono",
+              "ui-monospace",
+              "SFMono-Regular",
+              "Menlo",
+              "monospace",
+            ],
+          },
+        },
       },
       plugins: [typography, daisyui],
       daisyui: {
@@ -120,21 +203,33 @@ export async function compileTailwindCss(
           {
             light: {
               ...daisyThemes["light"],
-              primary: "#1d4ed8",
+              primary: "#2563eb",
               "primary-content": "#ffffff",
+              secondary: "#0891b2",
+              "secondary-content": "#ffffff",
               "base-100": "#ffffff",
-              "base-200": "#f3f5f8",
-              "base-300": "#d0d7de",
+              "base-200": "#f8fafc",
+              "base-300": "#e2e8f0",
               "base-content": "#0f172a",
+              info: "#0284c7",
+              success: "#16a34a",
+              warning: "#d97706",
+              error: "#dc2626",
             },
             dark: {
               ...daisyThemes["dark"],
               primary: "#60a5fa",
               "primary-content": "#08101d",
-              "base-100": "#0b0e14",
-              "base-200": "#131822",
-              "base-300": "#2a3241",
-              "base-content": "#f3f6fa",
+              secondary: "#22d3ee",
+              "secondary-content": "#082f49",
+              "base-100": "#0b1120",
+              "base-200": "#111827",
+              "base-300": "#1e293b",
+              "base-content": "#e2e8f0",
+              info: "#38bdf8",
+              success: "#4ade80",
+              warning: "#fbbf24",
+              error: "#f87171",
             },
           },
         ],

@@ -24,11 +24,11 @@ export function Header(props: { currentPage: PageEntry; homeHref: string }) {
   const { currentPage, homeHref } = props;
 
   return (
-    <header class="navbar sticky top-0 z-30 h-16 min-h-16 bg-base-100 border-b border-base-300 px-4 lg:px-8">
-      <div class="navbar-start gap-2 w-auto flex-1">
+    <header class="navbar sticky top-0 z-30 h-16 min-h-16 bg-base-100/90 backdrop-blur border-b border-base-300 px-4 lg:px-8">
+      <div class="navbar-start gap-2 w-auto flex-1 min-w-0">
         <label
           htmlFor="cpm-drawer"
-          class="btn btn-square btn-ghost btn-sm drawer-button lg:hidden"
+          class="btn btn-square btn-ghost btn-sm drawer-button lg:hidden shrink-0"
           title="Open Navigation Drawer"
         >
           <svg
@@ -47,14 +47,17 @@ export function Header(props: { currentPage: PageEntry; homeHref: string }) {
         </label>
 
         {/* Breadcrumb trail */}
-        <div class="breadcrumbs text-sm py-0">
+        <div class="breadcrumbs text-sm py-0 min-w-0">
           <ul>
             <li>
-              <a href={homeHref} class="font-mono font-bold text-base-content">
+              <a
+                href={homeHref}
+                class="font-mono font-bold text-base-content hover:text-primary transition-colors"
+              >
                 cpm
               </a>
             </li>
-            <li class="font-mono text-base-content">
+            <li class="font-mono text-xs sm:text-sm text-base-content/70 truncate">
               {currentPage.repoRelPath}
             </li>
           </ul>
@@ -86,8 +89,8 @@ export function Header(props: { currentPage: PageEntry; homeHref: string }) {
                   href={href}
                   class={
                     isSectionActive
-                      ? "bg-base-200 text-primary font-bold border border-base-300"
-                      : "text-base-content hover:text-primary"
+                      ? "bg-primary/10 text-primary font-semibold border border-primary/25 rounded-lg"
+                      : "text-base-content/80 hover:text-primary rounded-lg"
                   }
                 >
                   {item.label}
@@ -101,7 +104,7 @@ export function Header(props: { currentPage: PageEntry; homeHref: string }) {
       <div class="navbar-end gap-2 w-auto">
         <a
           href="https://github.com/Container-Package-Manager/research"
-          class="btn btn-ghost btn-sm font-mono text-sm"
+          class="btn btn-ghost btn-sm font-mono text-xs sm:text-sm text-base-content/80 hover:text-primary"
           target="_blank"
           rel="noopener noreferrer"
         >

@@ -23,6 +23,7 @@ export interface PageEntry {
   rawBody: string;
   headings: TocHeading[];
   htmlBody?: string;
+  readingMinutes?: number;
 }
 
 export interface NavGroup {

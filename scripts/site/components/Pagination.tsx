@@ -16,13 +16,13 @@ export function Pagination(props: {
             currentPage.outRelHtmlPath,
             prevPage.outRelHtmlPath
           )}
-          class="card card-compact bg-base-200 hover:bg-base-300 border border-base-300 transition-colors"
+          class="card card-compact rounded-xl bg-base-200/75 hover:bg-base-200 border border-base-300 hover:border-primary/50 transition-all"
         >
           <div class="card-body">
             <div class="text-xs font-mono text-base-content/60">
-              ← Previous ({prevPage.frontmatter.id})
+              ← Previous · {prevPage.frontmatter.id}
             </div>
-            <div class="text-base font-semibold text-base-content">
+            <div class="text-base font-semibold text-base-content leading-snug">
               {prevPage.frontmatter.title}
             </div>
           </div>
@@ -37,13 +37,13 @@ export function Pagination(props: {
             currentPage.outRelHtmlPath,
             nextPage.outRelHtmlPath
           )}
-          class="card card-compact bg-base-200 hover:bg-base-300 border border-base-300 text-right transition-colors"
+          class="card card-compact rounded-xl bg-base-200/75 hover:bg-base-200 border border-base-300 hover:border-primary/50 text-right transition-all"
         >
           <div class="card-body items-end">
             <div class="text-xs font-mono text-base-content/60">
-              Next ({nextPage.frontmatter.id}) →
+              {nextPage.frontmatter.id} · Next →
             </div>
-            <div class="text-base font-semibold text-base-content">
+            <div class="text-base font-semibold text-base-content leading-snug">
               {nextPage.frontmatter.title}
             </div>
           </div>

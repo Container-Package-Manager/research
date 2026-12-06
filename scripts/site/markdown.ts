@@ -6,32 +6,52 @@ import type { PageEntry, TocHeading } from "./types.js";
 
 const ALERT_STYLES: Record<
   string,
-  { borderClass: string; titleClass: string; label: string }
+  {
+    borderClass: string;
+    bgClass: string;
+    titleClass: string;
+    label: string;
+    iconPath: string;
+  }
 > = {
   NOTE: {
-    borderClass: "border-info",
+    borderClass: "border-info/30 border-l-info",
+    bgClass: "bg-info/10",
     titleClass: "text-info",
     label: "Note",
+    iconPath:
+      "M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z",
   },
   TIP: {
-    borderClass: "border-success",
+    borderClass: "border-success/30 border-l-success",
+    bgClass: "bg-success/10",
     titleClass: "text-success",
     label: "Tip",
+    iconPath:
+      "M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z",
   },
   IMPORTANT: {
-    borderClass: "border-primary",
+    borderClass: "border-primary/30 border-l-primary",
+    bgClass: "bg-primary/10",
     titleClass: "text-primary",
     label: "Important",
+    iconPath: "M13 10V3L4 14h7v7l9-11h-7z",
   },
   WARNING: {
-    borderClass: "border-warning",
+    borderClass: "border-warning/30 border-l-warning",
+    bgClass: "bg-warning/10",
     titleClass: "text-warning",
     label: "Warning",
+    iconPath:
+      "M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z",
   },
   CAUTION: {
-    borderClass: "border-error",
+    borderClass: "border-error/30 border-l-error",
+    bgClass: "bg-error/10",
     titleClass: "text-error",
     label: "Caution",
+    iconPath:
+      "M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z",
   },
 };
 
@@ -81,7 +101,7 @@ function resolveWikilinksAndCitations(
       if (currentPage.repoRelPath === "citations/sources.md") {
         return `<code id="cite-${key}" class="font-mono font-semibold">[@${key}]</code>`;
       }
-      return `<a href="${hrefToSources}#cite-${key}" class="font-mono text-sm">[@${key}]</a>`;
+      return `<a href="${hrefToSources}#cite-${key}" class="inline-flex items-center rounded bg-primary/10 px-1.5 py-0.5 text-[0.82em] font-mono text-primary no-underline hover:bg-primary/20 transition-colors">[@${key}]</a>`;
     }
     if (
       currentPage.repoRelPath === "citations/sources.md" &&
@@ -111,7 +131,7 @@ function resolveWikilinksAndCitations(
       const idx = mathPlaceholders.length;
       mathPlaceholders.push(
         isDisplay
-          ? `<div class="my-4 overflow-x-auto">${renderedMath}</div>`
+          ? `<div class="my-5 rounded-xl border border-base-300 bg-base-200/50 px-4 py-3 overflow-x-auto">${renderedMath}</div>`
           : renderedMath
       );
       return `@@MATH_PLACEHOLDER_${idx}@@`;
@@ -158,7 +178,7 @@ function resolveWikilinksAndCitations(
     return `[${display}](${href})`;
   });
 
-  // Resolve [@citekey] and [@key1; @key2] citations
+  // Resolve [@citekey] and [@key1; @key2] citations as scannable pill badges
   processed = processed.replace(
     /\[(@[A-Za-z0-9_:-]+(?:\s*;\s*@[A-Za-z0-9_:-]+)*)\]/g,
     (_full, inner: string) => {
@@ -168,9 +188,9 @@ function resolveWikilinksAndCitations(
         .filter(Boolean);
       const links = keys.map(
         (k) =>
-          `<a href="${hrefToSources}#cite-${k}" class="link link-primary font-mono no-underline hover:underline">@${k}</a>`
+          `<a href="${hrefToSources}#cite-${k}" class="text-primary no-underline hover:underline">@${k}</a>`
       );
-      return `<span class="font-mono text-base-content/75">[${links.join(
+      return `<span class="not-prose inline-flex items-center rounded bg-primary/10 border border-primary/20 px-1.5 py-0.5 text-[0.78em] font-mono leading-none align-baseline mx-0.5">[${links.join(
         "; "
       )}]</span>`;
     }
@@ -214,27 +234,28 @@ function transformAlertsAndAssumptions(
       const style = ALERT_STYLES[kind] ?? ALERT_STYLES.NOTE;
       const renderedInner = inlineParser.parse(alertBody.join("\n")) as string;
       out.push(
-        `<div role="note" class="my-6 border-l-4 ${style.borderClass} bg-base-200 px-5 py-4 rounded-r-lg">`,
-        `<div class="text-xs font-mono font-bold uppercase tracking-wider ${style.titleClass} mb-1">${style.label}</div>`,
-        `<div class="text-base leading-relaxed">${renderedInner}</div>`,
+        `<div role="note" class="my-7 rounded-xl border ${style.borderClass} border-l-4 ${style.bgClass} px-5 py-4">`,
+        `<div class="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider ${style.titleClass} mb-1.5"><svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${style.iconPath}"/></svg><span>${style.label}</span></div>`,
+        `<div class="text-[0.97rem] leading-relaxed [&>p]:my-1.5 [&>p:first-child]:mt-0 [&>p:last-child]:mb-0 [&>ul]:my-2">${renderedInner}</div>`,
         `</div>`
       );
       continue;
     }
 
+    // Match both "- [ ] **Active:** ..." (chapters) and "- [ ] **Active** ([[...]]): ..." (INDEX.md)
     const assumptionMatch = lines[i].match(
-      /^-\s+\[( |x|-)\]\s+\*\*(Active|Verified|Refuted):\*\*\s+(.+)$/
+      /^-\s+\[( |x|-)\]\s+\*\*(Active|Verified|Refuted)(:)?\*\*(:)?\s+(.+)$/
     );
     if (assumptionMatch) {
       const state = assumptionMatch[2];
-      const rest = assumptionMatch[3].replace(
+      const rest = assumptionMatch[5].replace(
         /\s*#assumption\b/g,
         ' <span class="font-mono text-xs text-base-content/50">#assumption</span>'
       );
       const cls =
         ASSUMPTION_BADGE_STYLES[state] ?? ASSUMPTION_BADGE_STYLES.Active;
       out.push(
-        `- <span class="badge ${cls} badge-sm font-mono font-semibold mr-1.5">${state}</span> ${rest}`
+        `- <span class="badge ${cls} badge-sm font-mono font-semibold mr-1.5 align-middle">${state}</span> ${rest}`
       );
       i++;
       continue;
@@ -268,9 +289,9 @@ export function renderPageMarkdown(
     }
     const Tag = `h${depth}`;
     if (renderedInline.includes("<a ")) {
-      return `<${Tag} id="${slug}" class="group scroll-mt-20">${renderedInline} <a href="#${slug}" class="text-base-content/40 hover:text-primary ml-1.5 font-normal no-underline" aria-label="Link to section">#</a></${Tag}>\n`;
+      return `<${Tag} id="${slug}" class="group scroll-mt-20">${renderedInline} <a href="#${slug}" class="text-base-content/35 hover:text-primary ml-1.5 font-normal no-underline" aria-label="Link to section">#</a></${Tag}>\n`;
     }
-    return `<${Tag} id="${slug}" class="group scroll-mt-20"><a href="#${slug}" class="heading-link">${renderedInline} <span class="text-base-content/30 group-hover:text-primary ml-1 font-normal">#</span></a></${Tag}>\n`;
+    return `<${Tag} id="${slug}" class="group scroll-mt-20"><a href="#${slug}" class="heading-link">${renderedInline} <span class="text-base-content/25 group-hover:text-primary ml-1 font-normal transition-colors">#</span></a></${Tag}>\n`;
   };
 
   renderer.table = function (token) {
@@ -288,7 +309,7 @@ export function renderPageMarkdown(
       }
       bodyHtml += `<tr>${rowHtml}</tr>`;
     }
-    return `<div class="my-6 overflow-x-auto"><table class="table table-zebra w-full"><thead><tr>${headerHtml}</tr></thead><tbody>${bodyHtml}</tbody></table></div>\n`;
+    return `<div class="my-7 overflow-x-auto rounded-xl border border-base-300 shadow-sm"><table class="table w-full"><thead><tr>${headerHtml}</tr></thead><tbody>${bodyHtml}</tbody></table></div>\n`;
   };
 
   renderer.code = ({ text, lang }) => {
@@ -298,13 +319,13 @@ export function renderPageMarkdown(
       .replace(/>/g, "&gt;");
 
     if (lang === "mermaid") {
-      return `<div class="my-6 rounded-lg border border-base-300 bg-base-200 p-5 overflow-x-auto not-prose"><pre class="mermaid text-center text-sm">${escaped}</pre></div>\n`;
+      return `<div class="my-7 rounded-xl border border-base-300 bg-base-200/70 shadow-sm overflow-hidden not-prose"><div class="px-4 py-2 bg-base-200 border-b border-base-300 text-[0.72rem] font-mono uppercase tracking-wider text-base-content/60">Diagram</div><div class="p-5 overflow-x-auto"><pre class="mermaid text-center text-sm">${escaped}</pre></div></div>\n`;
     }
 
     const langHeader = lang
-      ? `<div class="px-4 py-2 bg-base-300 text-xs font-mono text-base-content/70">${lang}</div>`
+      ? `<div class="px-4 py-2 bg-base-300/60 border-b border-base-300 text-xs font-mono text-base-content/70">${lang}</div>`
       : "";
-    return `<div class="my-5 rounded-lg border border-base-300 bg-base-200 overflow-hidden not-prose">${langHeader}<pre class="p-4 overflow-x-auto text-sm font-mono leading-relaxed text-base-content"><code>${escaped}</code></pre></div>\n`;
+    return `<div class="my-6 rounded-xl border border-base-300 bg-base-200 overflow-hidden shadow-sm not-prose">${langHeader}<pre class="p-4 overflow-x-auto text-[0.875rem] font-mono leading-relaxed text-base-content"><code>${escaped}</code></pre></div>\n`;
   };
 
   const markedInstance = new Marked({ renderer, gfm: true, breaks: false });

@@ -22,13 +22,23 @@ export function PageLayout(props: {
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>{`${fm.title} — cpm Research`}</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+          rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossOrigin="anonymous"
+        />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+        />
         <link rel="stylesheet" href={cssHref} />
         <link
           rel="stylesheet"
           href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
         />
       </head>
-      <body class="bg-base-100 text-base-content antialiased min-h-screen">
+      <body class="bg-base-100 text-base-content antialiased min-h-screen font-sans">
         <div class="drawer lg:drawer-open">
           <input id="cpm-drawer" type="checkbox" class="drawer-toggle" />
 
@@ -36,19 +46,21 @@ export function PageLayout(props: {
             <Header currentPage={page} homeHref={homeHref} />
 
             <div class="flex-1 flex w-full">
-              <main class="flex-1 min-w-0 w-full px-6 sm:px-10 lg:px-14 py-8">
-                <ArticleHeader page={page} />
+              <main class="flex-1 min-w-0 w-full px-6 sm:px-10 lg:px-14 py-10 lg:py-12">
+                <div class="max-w-[52rem] mx-auto w-full">
+                  <ArticleHeader page={page} />
 
-                <article
-                  class="prose max-w-none"
-                  dangerouslySetInnerHTML={{ __html: page.htmlBody ?? "" }}
-                />
+                  <article
+                    class="prose max-w-none"
+                    dangerouslySetInnerHTML={{ __html: page.htmlBody ?? "" }}
+                  />
 
-                <Pagination
-                  currentPage={page}
-                  prevPage={prevPage}
-                  nextPage={nextPage}
-                />
+                  <Pagination
+                    currentPage={page}
+                    prevPage={prevPage}
+                    nextPage={nextPage}
+                  />
+                </div>
               </main>
 
               <TableOfContents headings={page.headings} />
