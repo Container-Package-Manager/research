@@ -1,0 +1,61 @@
+---
+id: GLOSSARY
+title: "Plain-English Glossary of Container and Package Management Terms"
+type: glossary
+status: active
+date: "2026-12-06"
+tags:
+  - cpm
+  - glossary
+  - terminology
+  - oci
+  - podman
+aliases:
+  - "Glossary"
+  - "Terminology Cheat Sheet"
+  - "GLOSSARY"
+---
+
+# Plain-English Glossary of Container and Package Management Terms
+
+This glossary translates the container, filesystem, functional-packaging, and SELinux terms used across the [[INDEX|cpm Knowledge Base]] into plain English.
+
+---
+
+## 1. Core `cpm` & Functional Packaging Concepts
+
+| Term | Plain-English Meaning |
+| :--- | :--- |
+| **Container Package Manager (`cpm`)** | A declarative package manager inspired by Nix where every installed CLI tool, GUI app, or background service is packaged as an OCI container image resolved from a Git repository. |
+| **Prior Prototype (`ctpm`)** | The earlier local Rust prototype (`/home/lux/Projects/ctpm`) establishing pure-core separation, `pkg.toml` + `Containerfile` recipes, `ctpm-build-v1` canonical hashing, and SELinux rules, limited to a single base tier per package and shared host Podman. |
+| **Multi-Base Layer Mixing / Mixin** | Allowing one package image to combine a core OS base (`cli`) with multiple independent capability layers (`python-3.12`, `cuda-12.6`, `qt6-wayland`) as a DAG so shared runtimes are stored and downloaded once rather than duplicated per package. |
+| **Atomic Generation Switching** | Preparing a complete new set of installed shims, `.desktop` launchers, and systemd units in `~/.local/share/cpm/generations/<N>` and swapping `~/.local/share/cpm/current` in a single atomic symlink rename—making upgrades and `cpm rollback` instantaneous. |
+| **Canonical Build Hash (`cpm-build-v2`)** | A deterministic SHA-256 hash computed over length-prefixed records of target platform, composition mode, ordered base/mixin digests, `Containerfile` bytes, sorted build context, and build arguments. Acts as the binary-cache key. |
+| **Storage Deduplication Ratio ($\text{DR}_{\text{multi}}$)** | Unshared naive size of $N$ packages divided by the actual physical bytes consumed in `cpm`'s store after layer/file deduplication. |
+
+---
+
+## 2. OCI Images, Filesystems & Deduplication
+
+| Term | Plain-English Meaning |
+| :--- | :--- |
+| **OCI Image / Manifest (`layers[]`, `diff_ids[]`)** | The open standard format (`[@oci2023imagespec]`) for container images. A manifest lists compressed layer tarballs (`layers[]`), while the config lists the uncompressed tar SHA-256 digests (`diff_ids[]`). |
+| **`OverlayFS` (`lowerdir`)** | The Linux kernel union filesystem (`[@overlayfs2024kernel]`) that stacks multiple read-only `lowerdir` directories (`lower1:lower2:base`, left-most wins) beneath an optional writable `upperdir` into one unified view. |
+| **Whiteout File (`.wh.<name>`)** | A special marker file inside an OCI tar layer that tells `OverlayFS` to hide/delete a file from lower layers. In multi-base mixing, unintended whiteouts in one mixin can accidentally delete files from a sibling mixin. |
+| **`composefs` (`EROFS` + `CAS`)** | A Linux container storage architecture (`[@larsson2023composefs]`) that stores directory metadata in a compact read-only EROFS image while storing every unique file payload once by SHA-256 in a flat Content-Addressed Store (`objects/`), allowing containers to share both disk blocks and kernel RAM page cache. |
+| **`zstd:chunked` (`enable_partial_images`)** | A `containers/storage` extension (`[@podman2024storage]`) that embeds a file-offset table of contents inside `zstd` skippable frames so Podman can download only missing files via HTTP range requests and hardlink/reflink matching local files. |
+| **Trigger Layer (`ldconfig`, `fc-cache`)** | A small synthesized top layer generated after mixing independent base/mixin trees so shared dynamic linker caches (`/etc/ld.so.cache`), font caches, and GTK schemas know about libraries from all mixins. |
+
+---
+
+## 3. Runtime Detachment, Podman & Linux Security
+
+| Term | Plain-English Meaning |
+| :--- | :--- |
+| **Detached Podman (`DetachedPathPodman`)** | Running Podman with private `CONTAINERS_CONF`, `CONTAINERS_STORAGE_CONF`, `graphroot`, and `runroot` directories under `~/.local/share/cpm/` so host `podman system prune -a` or host config edits cannot break `cpm`. |
+| **Vendored Podman (`VendoredDetachedPodman`)** | Shipping pinned `podman`, `crun`, `conmon`, and `pasta` binaries inside `~/.local/share/cpm/libexec/` alongside private storage paths so even host OS Podman upgrades cannot alter `cpm` behavior. |
+| **Podman-in-Podman (`PiNP`)** | Running a nested `podman` engine inside an outer Podman container (`[@walsh2021podmaninpodman]`). Offers total build isolation, but introduces nested user-namespace, `subuid`, FUSE/overlay, and latency penalties for interactive CLI shims. |
+| **Direct OCI Engine (`crun`)** | Bypassing the Podman Go CLI at runtime by mounting `composefs`/`overlayfs` and invoking the lightweight C OCI runtime `crun` directly on a prepared `config.json` bundle (`[@oci2023runtimespec]`). |
+| **Compiled Shim (`cpm-shim`)** | A tiny compiled Rust binary invoked when the user runs an installed CLI command. It `execvp`s into the container runtime without shell startup overhead and passes `-t` only when both `stdin` and `stdout` are TTYs so Unix pipes never break. |
+| **Quadlet (`podman-systemd.unit(5)`)** | Podman's systemd generator (`[@podman2024quadlet]`) that turns declarative `.container` INI files into `systemd --user` services. Must be given `cpm`'s detached storage environment explicitly so it doesn't fall back to host Podman storage. |
+| **SELinux `:Z` Hazard** | On SELinux-enforcing OSes (Fedora Atomic / Bazzite), adding `:Z` to a bind mount rewrites host file security labels. Applying `:Z` to `$HOME` or `$PWD` can break the host desktop; `cpm` allows `:Z` only on `cpm`-owned private volumes. |
