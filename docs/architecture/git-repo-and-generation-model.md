@@ -46,7 +46,47 @@ cpm-packages/
         └── Containerfile
 ```
 
-## 2. User/System Manifests (`cpm.toml`) & Lockfiles (`cpm.lock`)
+## 2. Declarative Host Requirements & Flatpak-Style Sandbox Schema (`pkg.toml`)
+
+Every package or mixin manifest (`pkg.toml`) may declare explicit **`[host_requirements]`** (validated statically inside pure `cpm-core` against a `HostCapabilities` snapshot before pulling layers) and Flatpak-inspired **`[sandbox]` / `[portals]`** permissions [@flatpak2024sandbox; @xdgportal2024docs; @xdgdbusproxy2024docs]:
+
+```toml
+schema_version = 1
+name = "pytorch-studio"
+app_id = "io.cpm.PyTorchStudio"
+core_base = "gui"
+mixins = ["python-3.12", "qt6-wayland", "cuda-12.6"]
+
+[host_requirements]
+min_kernel = "6.6"
+arch = ["x86_64", "aarch64"]
+cpu_features = ["avx2"]
+devices = ["dri", "nvidia"]             # Checked before pull; enables fallback mixins
+display = ["wayland"]                   # Requires active Wayland session
+portals = [
+  "org.freedesktop.portal.FileChooser",
+  "org.freedesktop.portal.ScreenCast",
+]
+
+[sandbox]
+mode = "portal"                         # "portal" (GUI default) | "scoped-cli" | "service"
+share = ["ipc", "network"]              # Default-deny: no network/IPC unless declared
+sockets = ["wayland", "pulseaudio"]
+devices = ["dri", "nvidia"]
+filesystem = []                         # No blanket $HOME access; files arrive via portal
+
+[sandbox.portals]
+entitlement_version = 1                 # Synthesized into /.flatpak-info [Policy entitlement]
+grant = [
+  "org.freedesktop.portal.FileChooser",
+  "org.freedesktop.portal.ScreenCast",
+  "org.freedesktop.portal.Print",
+]
+```
+
+Users may tighten or override `[sandbox]` permissions per package inside `cpm.toml` (analogous to `flatpak override` [@flatpak2024sandbox]), and `cpm-core` merges mixin `[host_requirements]` as the union of all selected mixins during DAG resolution.
+
+## 3. User/System Manifests (`cpm.toml`) & Lockfiles (`cpm.lock`)
 
 Mirroring Flatpak's dual installation scopes [@flatpak2024installations], `cpm` reads scope-specific manifests:
 * **`--user` Scope (default for unprivileged users):** `~/.config/cpm/cpm.toml` and `~/.config/cpm/cpm.lock` materializing into `~/.local/share/cpm/`.
@@ -59,7 +99,7 @@ Each `cpm.toml` declares host release/arch (`"auto"` or explicit), binary cache 
 * Canonical `cpm-build-v2` `build_hash` (64 lowercase hex)
 * Local detached store tag / `composefs` superblock digest and pre-materialized bundle manifest
 
-## 3. Dual-Scope Atomic Generation Switching & Garbage Collection
+## 4. Dual-Scope Atomic Generation Switching & Garbage Collection
 
 ```mermaid
 flowchart TD

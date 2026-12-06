@@ -44,15 +44,18 @@ aliases:
 | `[@bubblewrap2024docs]` | Bubblewrap: Unprivileged Sandboxing via Linux User Namespaces | GitHub Docs (`containers/bubblewrap`) (2024) | https://github.com/containers/bubblewrap | `bubblewrap2024docs.pdf` | `bubblewrap2024docs.html` | LGPL-2.0+ / Public Docs |
 | `[@crun2024docs]` | `crun`: Fast, Low-Memory C OCI Container Runtime and Embeddable Library | GitHub Docs (`containers/crun`) (2024) | https://github.com/containers/crun | `crun2024docs.pdf` | `crun2024docs.html` | GPL-2.0+ / LGPL-2.1+ / Public Docs |
 | `[@podman2024containersconf]` | `containers.conf(5)`: `CONTAINERS_CONF`, `static_dir`, `volume_path`, and Engine Overrides | `containers/common` Docs (2024) | https://github.com/containers/common/blob/main/docs/containers.conf.5.md | `podman2024containersconf.pdf` | `podman2024containersconf.html` | Apache-2.0 / Public Docs |
+| `[@flatpak2024sandbox]` | Flatpak Sandbox Permissions and `flatpak-metadata(5)` (`/.flatpak-info`) | Flatpak Docs (2024) | https://docs.flatpak.org/en/latest/sandbox-permissions.html | `flatpak2024sandbox.pdf` | `flatpak2024sandbox.html` | LGPL-2.1+ / Public Docs |
+| `[@xdgportal2024docs]` | XDG Desktop Portal: Security Model, Document Portal FUSE, and Entitlements | XDG Desktop Portal Docs (2024) | https://flatpak.github.io/xdg-desktop-portal/docs/ | `xdgportal2024docs.pdf` | `xdgportal2024docs.html` | LGPL-2.1+ / Public Docs |
+| `[@xdgdbusproxy2024docs]` | `xdg-dbus-proxy(1)`: Filtering Proxy for D-Bus Connections | GitHub Docs (`flatpak/xdg-dbus-proxy`) (2024) | https://github.com/flatpak/xdg-dbus-proxy | `xdgdbusproxy2024docs.pdf` | `xdgdbusproxy2024docs.html` | LGPL-2.1+ / Public Docs |
 
 ## Chapter-to-Citation Cross-Reference
 
-* [[research/01-declarative-git-package-management]]: `[@dolstra2004nix]`, `[@courtes2013guix]`, `[@walters2023ostree]`, `[@larsson2018flatpak]`, `[@flatpak2024installations]`, `[@distrobox2024docs]`, `[@oci2023imagespec]`
+* [[research/01-declarative-git-package-management]]: `[@dolstra2004nix]`, `[@courtes2013guix]`, `[@walters2023ostree]`, `[@larsson2018flatpak]`, `[@flatpak2024installations]`, `[@flatpak2024sandbox]`, `[@xdgportal2024docs]`, `[@distrobox2024docs]`, `[@oci2023imagespec]`
 * [[research/02-multi-base-layer-composition-and-dedup]]: `[@oci2023imagespec]`, `[@overlayfs2024kernel]`, `[@larsson2023composefs]`, `[@podman2024storage]`, `[@harter2016slacker]`, `[@chen2022starlight]`, `[@walters2023ostree]`
 * [[research/03-runtime-detachment-and-podman-isolation]]: `[@walsh2021podmaninpodman]`, `[@podman2024storage]`, `[@podman2024containersconf]`, `[@oci2023runtimespec]`, `[@podman2024quadlet]`, `[@flatpak2024installations]`, `[@larsson2018flatpak]`, `[@bubblewrap2024docs]`, `[@crun2024docs]`
-* [[research/04-host-integration-desktop-and-security]]: `[@larsson2018flatpak]`, `[@flatpak2024installations]`, `[@bubblewrap2024docs]`, `[@crun2024docs]`, `[@larsson2023composefs]`, `[@distrobox2024docs]`, `[@podman2024quadlet]`, `[@podman2024containersconf]`, `[@oci2023runtimespec]`
+* [[research/04-host-integration-desktop-and-security]]: `[@larsson2018flatpak]`, `[@flatpak2024installations]`, `[@flatpak2024sandbox]`, `[@xdgportal2024docs]`, `[@xdgdbusproxy2024docs]`, `[@bubblewrap2024docs]`, `[@crun2024docs]`, `[@larsson2023composefs]`, `[@distrobox2024docs]`, `[@podman2024quadlet]`, `[@podman2024containersconf]`, `[@oci2023runtimespec]`
 * [[research/05-reproducibility-caching-and-supply-chain]]: `[@dolstra2004nix]`, `[@lamb2022reproducible]`, `[@sigstore2024docs]`, `[@larsson2023composefs]`, `[@oci2023imagespec]`
-* [[research/06-benchmarking-and-evaluation-methodology]]: `[@harter2016slacker]`, `[@chen2022starlight]`, `[@podman2024storage]`, `[@podman2024containersconf]`, `[@larsson2023composefs]`, `[@walsh2021podmaninpodman]`, `[@flatpak2024installations]`, `[@bubblewrap2024docs]`, `[@crun2024docs]`
+* [[research/06-benchmarking-and-evaluation-methodology]]: `[@harter2016slacker]`, `[@chen2022starlight]`, `[@podman2024storage]`, `[@podman2024containersconf]`, `[@larsson2023composefs]`, `[@walsh2021podmaninpodman]`, `[@flatpak2024installations]`, `[@flatpak2024sandbox]`, `[@xdgportal2024docs]`, `[@xdgdbusproxy2024docs]`, `[@bubblewrap2024docs]`, `[@crun2024docs]`
 
 ## Optional Private PDF Submodule (`citations/pdfs/`)
 

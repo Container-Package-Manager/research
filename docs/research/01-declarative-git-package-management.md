@@ -34,7 +34,19 @@ Traditional Linux package managers (`dnf`, `apt`, `pacman`) mutate a single shar
 ### Immutable Filesystems & Desktop Container Workflows (`OSTree`, `Flatpak`, `Distrobox`)
 
 * **Binary Tree Versioning (`[@walters2023ostree]`):** OSTree acts as "git for operating system binaries," managing immutable filesystem trees via content-addressed object stores and hardlinks, enabling atomic upgrades and rollbacks.
-* **Application Sandboxing (`[@larsson2018flatpak; @flatpak2024installations]`):** Flatpak separates applications from shared runtimes backed by OSTree deduplication and `bubblewrap` sandboxing, integrating with desktop environments (such as Wayland) through portals, and supports both system-wide (`$prefix/var/lib/flatpak/`) and per-user (`$HOME/.local/share/flatpak/`, `--user`) installations [@flatpak2024installations]. Yet Flatpak is heavily GUI-centric and requires bespoke runtime SDKs rather than arbitrary `Containerfile` toolchains or CLI/service binaries.
+* **Application Sandboxing (`[@larsson2018flatpak; @flatpak2024installations; @flatpak2024sandbox; @xdgportal2024docs]`):** Flatpak separates applications from shared runtimes backed by OSTree deduplication and `bubblewrap` sandboxing, enforces default-deny sandbox permissions (`--share`, `--socket`, `--device`, `--filesystem`) [@flatpak2024sandbox], mediates desktop capabilities (file chooser, printing, screencast) through `xdg-desktop-portal` [@xdgportal2024docs], and supports both system-wide (`$prefix/var/lib/flatpak/`) and per-user (`$HOME/.local/share/flatpak/`, `--user`) installations [@flatpak2024installations]. Yet Flatpak is heavily GUI-centric and requires bespoke runtime SDKs rather than arbitrary `Containerfile` toolchains or CLI/service binaries.
+
+### Convergence and Divergence with Flatpak
+
+Because `cpm` adopts Flatpak's dual `--system`/`--user` installation scopes, unprivileged `bubblewrap`/`crun` execution, and host XDG Desktop Portal reuse [@larsson2018flatpak; @flatpak2024installations; @flatpak2024sandbox; @xdgportal2024docs], a container package in `cpm` is intentionally similar to a Flatpak at the **execution boundary**—but diverges sharply in **packaging, composition, and workload scope**:
+
+| Dimension | Flatpak (`[@larsson2018flatpak; @flatpak2024sandbox]`) | `cpm` (Container Package Manager) |
+| :--- | :--- | :--- |
+| **Shared Convergence** | Unprivileged `bubblewrap` userns, `--system`/`--user` stores, app-bound exit, host `xdg-desktop-portal` reuse | **Same execution & portal primitives**—avoids reinventing desktop sandboxing or portal backends |
+| **Declarative State & Rollback** | Imperative `flatpak install`/`update` per app | **Git-backed `nixpkgs`-style repo (`cpm.toml` + `cpm.lock`)** with whole-profile atomic generations and rollbacks |
+| **Image Format & Composition** | OSTree repo with rigid two-tier `(App + single Runtime)` + `Sdk.Extension`s | **Standard OCI images & `Containerfile`s** supporting **arbitrary multi-base DAG mixins** (`core_base` + `mixins[]`) over standard OCI registries |
+| **Workload Scope** | Primarily desktop GUI apps (`/app` prefix, portal-first) | **Uniform CLI, GUI, and systemd service packages** (native POSIX pipes/`$PWD`/TTY for CLI; Flatpak-level sandbox + portals for GUI) |
+| **Host Capability Constraints** | Coarse arch/runtime matching + static `finish-args` | **Explicit `[host_requirements]`** (kernel, GPU/Vulkan/CUDA, CPU ISA, Wayland/portal availability) validated at resolve time before pull |
 * **Mutable Pet Containers (`[@distrobox2024docs]`):** Distrobox wraps Podman/Docker to integrate distro containers with the host `$HOME`, `$PWD`, and `.desktop` launchers. While ergonomic on immutable desktops, Distrobox containers are imperative and mutable (`apt`/`dnf` inside a long-lived container), lacking Git-pinned recipes, lockfiles, deterministic build hashes, or multi-base layer deduplication.
 
 ### Audit of the Prior `ctpm` Prototype Design
@@ -79,8 +91,8 @@ To evaluate `cpm`'s Git-backed OCI package model rigorously, competing alternati
 
 ## Conclusions
 
-* **From Literature (`[@dolstra2004nix; @courtes2013guix; @walters2023ostree; @larsson2018flatpak]`):** Functional package managers achieve reproducibility and atomic rollback via immutable content/input-addressed stores and Git-backed recipes, whereas container and OSTree systems achieve binary deduplication via filesystem trees and OCI layers. Combining Git-pinned declarative manifests with OCI artifacts bridges both worlds.
-* **For `cpm`:** Extending `ctpm`'s pure-core Git+OCI design to support multi-base layer DAGs and detached runtime isolation is formalized in active assumptions `[A-RES-01-1]`–`[A-RES-01-3]` and developed in [[research/02-multi-base-layer-composition-and-dedup]] and [[research/03-runtime-detachment-and-podman-isolation]].
+* **From Literature (`[@dolstra2004nix; @courtes2013guix; @walters2023ostree; @larsson2018flatpak; @flatpak2024sandbox; @xdgportal2024docs]`):** Functional package managers achieve reproducibility and atomic rollback via immutable content/input-addressed stores and Git-backed recipes, whereas Flatpak and OSTree/OCI systems achieve binary deduplication, dual-scope installation, and portal-mediated desktop sandboxing. Combining Git-pinned declarative manifests and multi-base OCI artifacts with Flatpak-style execution and portal reuse bridges both worlds.
+* **For `cpm`:** Extending `ctpm`'s pure-core Git+OCI design to support multi-base layer DAGs, detached runtime isolation, and declarative `[host_requirements]` + portal sandboxing is formalized in active assumptions `[A-RES-01-1]`–`[A-RES-01-3]` and developed in [[research/02-multi-base-layer-composition-and-dedup]], [[research/03-runtime-detachment-and-podman-isolation]], and [[research/04-host-integration-desktop-and-security]].
 
 ## Revision Log
 
@@ -88,3 +100,4 @@ To evaluate `cpm`'s Git-backed OCI package model rigorously, competing alternati
 | :--- | :--- | :--- |
 | 2026-12-06 | Initialized chapter surveying Nix/Guix/OSTree/Flatpak/Distrobox and auditing `ctpm` baseline | Repo initialization & [[adr/002-git-backed-declarative-repo-and-oci-packages\|ADR-002]] |
 | 2026-12-06 | Added Flatpak system-wide vs. per-user installation scope context | [[adr/004-flatpak-inspired-user-and-system-scopes\|ADR-004]] |
+| 2026-12-06 | Added explicit Flatpak convergence vs. divergence table and declarative `[host_requirements]` positioning | [[adr/005-host-requirements-and-portal-sandboxing\|ADR-005]] |

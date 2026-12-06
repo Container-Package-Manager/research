@@ -31,16 +31,17 @@ aliases:
 ```mermaid
 flowchart TD
     subgraph Declarative_Inputs["Declarative Inputs & Git Package Repo"]
-        UserCfg["User Manifest (cpm.toml)"]
+        UserCfg["User/System Manifest (cpm.toml)"]
         GitRepo["Git Package Repo (releases, mixins, packages)"]
         Lockfile["Pinned Lockfile (cpm.lock)"]
+        HostCaps["HostCapabilities Snapshot (Kernel, GPU, CPU, Wayland, Portals)"]
     end
 
     subgraph Pure_Core["cpm-core (Pure Rust, Zero Subprocesses or Network)"]
-        Resolver["DAG Resolver & Topological Sorter"]
+        Resolver["DAG Resolver & Host-Requirement Validator"]
         ConflictCheck["Static File-Tree & Whiteout Checker"]
         Hasher["Canonical Hasher (cpm-build-v2 SHA-256)"]
-        GenPlanner["Generation & Quadlet Planner"]
+        GenPlanner["Generation, Sandbox & Quadlet Planner"]
     end
 
     subgraph Composition_Layer["cpm-compose (Swappable LayerComposer)"]
@@ -52,20 +53,22 @@ flowchart TD
 
     subgraph Runtime_Layer["cpm-runtime (Swappable ContainerRuntime)"]
         DetachedPodman["DetachedPathPodman / VendoredDetachedPodman"]
-        DirectCrun["DirectOciEngine (crun + Native Puller)"]
+        DirectCrun["DirectOciEngine / FlatpakStyleBwrapCrun"]
         PiNP["PodmanInPodman (Hermetic Build Sandbox)"]
         Registry["Remote OCI Registry + Sigstore Verification"]
     end
 
-    subgraph Host_Activation["Host Activation (~/.local/share/cpm/)"]
+    subgraph Host_Activation["Host Activation (--user & --system Scopes)"]
         GenLink["Atomic Symlink Switch (current -> generations/N)"]
-        ShimExec["cpm-shim (Compiled execvp + Conditional TTY)"]
-        QuadletSvc["Systemd User Units / Quadlets"]
+        ShimExec["cpm-shim (Compiled execvp + Conditional TTY + bwrap/crun)"]
+        PortalProxy["xdg-dbus-proxy (--fd) & Host xdg-desktop-portal"]
+        QuadletSvc["Systemd User / System Units"]
     end
 
     UserCfg --> Resolver
     GitRepo --> Resolver
     Lockfile --> Resolver
+    HostCaps --> Resolver
     Resolver --> ConflictCheck
     ConflictCheck --> Hasher
     Hasher --> GenPlanner
@@ -79,6 +82,7 @@ flowchart TD
 
     Runtime_Layer --> GenLink
     GenLink --> ShimExec
+    ShimExec --> PortalProxy
     GenLink --> QuadletSvc
 ```
 
@@ -86,15 +90,15 @@ flowchart TD
 
 | Crate | Side Effects Allowed | Core Responsibility |
 | :--- | :--- | :--- |
-| **`cpm-core`** | **None** (pure domain logic; read-only helpers via trait/bytes) | Versioned TOML/JSON schemas (`schema_version = 1`), Git recipe resolution, multi-base DAG topological sort, static file/whiteout conflict verification, `cpm-build-v2` canonical hashing, generation planning |
+| **`cpm-core`** | **None** (pure domain logic; read-only helpers via trait/bytes) | Versioned TOML/JSON schemas (`schema_version = 1`), Git recipe resolution, declarative `[host_requirements]` matching against `HostCapabilities`, multi-base DAG topological sort, static file/whiteout conflict verification, `cpm-build-v2` canonical hashing, generation & sandbox planning |
 | **`cpm-compose`** | Disk CAS / tar / EROFS assembly | Implements `LayerComposer`: OCI manifest layer-list stitching, `composefs` object-store ingest + `mkcomposefs`, deterministic trigger layer synthesis (`ld.so.cache`, `fc-cache`, MIME/schemas) |
-| **`cpm-runtime`** | Subprocesses, OCI HTTP, systemd, SELinux relabeling | Implements `ContainerRuntime`: `DetachedPathPodman`, `VendoredDetachedPodman`, `PodmanInPodman`, `DirectOciEngine`, `HostSharedPodman` (baseline), Sigstore/cosign verification, Quadlet emission |
+| **`cpm-runtime`** | Subprocesses, OCI HTTP, systemd, SELinux relabeling | Implements `ContainerRuntime`: `DetachedPathPodman`, `VendoredDetachedPodman`, `PodmanInPodman`, `DirectOciEngine`, `FlatpakStyleBwrapCrun`, `HostSharedPodman` (baseline), `HostCapabilities` probe, Sigstore/cosign verification, Quadlet emission |
 | **`cpm-cli`** | Terminal UX | `cpm` CLI (`sync`, `lock`, `build`, `switch`, `rollback`, `gc`, `verify`, `doctor`), JSON output, structured actionable errors |
-| **`cpm-shim`** | Minimal `execvp` only (no async runtime) | Fast compiled host entrypoint reading generation descriptor, enforcing conditional TTY (`-t`), SELinux-safe mounts, and invoking configured runtime |
+| **`cpm-shim`** | Minimal `execvp` + per-launch `xdg-dbus-proxy` only (no async runtime) | Fast compiled host entrypoint reading pre-materialized bundle descriptor, enforcing conditional TTY (`-t`), SELinux-safe mounts, `/.flatpak-info` + `xdg-dbus-proxy --fd` portal wiring, and invoking configured runtime |
 
 ## 4. Related Specifications
 
 * [[architecture/multi-base-layer-graph|Multi-Base Layer Graph, Conflict Detection & cpm-build-v2 Spec]]
 * [[architecture/runtime-detachment-boundary|Runtime Detachment Boundary & ContainerRuntime Trait Spec]]
 * [[architecture/git-repo-and-generation-model|Git Package Repo Layout, Lockfile & Atomic Generation Model]]
-* [[adr/001-pure-core-and-swappable-runtime-adapters|ADR-001]] | [[adr/002-git-backed-declarative-repo-and-oci-packages|ADR-002]] | [[adr/003-multi-base-layer-mixing-and-cas-dedup|ADR-003]]
+* [[adr/001-pure-core-and-swappable-runtime-adapters|ADR-001]] | [[adr/002-git-backed-declarative-repo-and-oci-packages|ADR-002]] | [[adr/003-multi-base-layer-mixing-and-cas-dedup|ADR-003]] | [[adr/004-flatpak-inspired-user-and-system-scopes|ADR-004]] | [[adr/005-host-requirements-and-portal-sandboxing|ADR-005]]

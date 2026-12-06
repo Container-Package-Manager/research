@@ -87,3 +87,22 @@ Inspired by Flatpak [@flatpak2024installations; @larsson2018flatpak], `cpm` sepa
 
 1. **App-Bound Teardown:** Under `DirectOciEngine` and `FlatpakStyleBwrapCrun`, `cpm-shim` executes `bubblewrap` [@bubblewrap2024docs] or `crun` / embedded `libcrun` [@crun2024docs] directly without `conmon` or a background sidecar container. When the application process exits, the kernel destroys its namespaces immediately—leaving **0 idle containers** and **0 background RAM overhead**.
 2. **Instant Cold Spin-Up from Off:** `cpm sync` pre-materializes each package's read-only OCI/EROFS bundle descriptor at install time, and `composefs` maps shared ELF libraries and binaries from a flat SHA-256 store kept warm in the Linux kernel page cache [@larsson2023composefs], eliminating registry/storage-DB lookups on launch.
+
+## 6. Flatpak-Compatible Sandbox & XDG Desktop Portal Mediation
+
+For packages configured with `sandbox.mode = "portal"` (the default for GUI apps), `cpm-shim` reuses the host desktop's `xdg-desktop-portal` and `xdg-document-portal` services without duplicating portal backends [@flatpak2024sandbox; @xdgportal2024docs; @xdgdbusproxy2024docs]:
+
+```mermaid
+flowchart LR
+    Shim["cpm-shim"] -->|"1. Create pipe FD & spawn"| Proxy["xdg-dbus-proxy --filter --fd=N"]
+    Proxy -->|"Filtered Unix Socket"| Sandbox["bwrap / crun GUI Sandbox"]
+    Shim -->|"2. Mount /.flatpak-info & /run/flatpak/doc"| Sandbox
+    Sandbox -->|"org.freedesktop.portal.* calls"| Proxy
+    Proxy -->|"Forward Allowed Portal Calls"| HostPortal["Host xdg-desktop-portal (Trust Boundary)"]
+    HostPortal -->|"FUSE Grant"| DocPortal["xdg-document-portal (/run/user/UID/doc/by-app/)"]
+    Sandbox -.->|"App Exit Closes FD -> Immediate Proxy Stop"| Proxy
+```
+
+1. **Filtered Session Bus (`xdg-dbus-proxy`):** Before entering `bubblewrap`/`crun`, `cpm-shim` spawns `xdg-dbus-proxy --fd=N unix:path=$XDG_RUNTIME_DIR/bus <private-proxy-sock> --filter --own=<app_id>.* --call=org.freedesktop.portal.*=* --broadcast=org.freedesktop.portal.*=@/org/freedesktop/portal/*` [@xdgdbusproxy2024docs] and bind-mounts `<private-proxy-sock>` inside the container as `$DBUS_SESSION_BUS_ADDRESS`. Arbitrary host D-Bus peers remain invisible.
+2. **App-Bound Proxy Exit (`--fd=N`):** Passing a sync/lifecycle pipe FD to `--fd=N` guarantees `xdg-dbus-proxy` terminates automatically the instant the sandboxed app exits and closes the inherited descriptor [@xdgdbusproxy2024docs], preserving **0 lingering processes**.
+3. **Sandbox Identity & Entitlements (`/.flatpak-info`):** `cpm-shim` synthesizes a read-only `/.flatpak-info` file inside the sandbox root containing `[Application]`, `[Context]`, `[Instance]`, and versioned `[Policy entitlement]` grants [@flatpak2024sandbox; @xdgportal2024docs], and bind-mounts the app's per-app `xdg-document-portal` FUSE directory (`/run/user/$UID/doc/by-app/<app_id>` $\rightarrow$ `/run/flatpak/doc`) [@xdgportal2024docs] so native GTK/Qt file choosers, screencasts, and print dialogs operate seamlessly inside a default-deny sandbox.
