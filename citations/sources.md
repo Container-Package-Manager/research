@@ -45,7 +45,7 @@ aliases:
 
 * [[research/01-declarative-git-package-management]]: `[@dolstra2004nix]`, `[@courtes2013guix]`, `[@walters2023ostree]`, `[@larsson2018flatpak]`, `[@distrobox2024docs]`, `[@oci2023imagespec]`
 * [[research/02-multi-base-layer-composition-and-dedup]]: `[@oci2023imagespec]`, `[@overlayfs2024kernel]`, `[@larsson2023composefs]`, `[@podman2024storage]`, `[@harter2016slacker]`, `[@chen2022starlight]`, `[@walters2023ostree]`
-* [[research/03-runtime-detachment-and-podman-isolation]]: `[@walsh2021podmaninpodman]`, `[@podman2024storage]`, `[@oci2023runtimespec]`, `[@podman2024quadlet]`, `[@larsson2023composefs]`
+* [[research/03-runtime-detachment-and-podman-isolation]]: `[@walsh2021podmaninpodman]`, `[@podman2024storage]`, `[@oci2023runtimespec]`, `[@podman2024quadlet]`
 * [[research/04-host-integration-desktop-and-security]]: `[@larsson2018flatpak]`, `[@distrobox2024docs]`, `[@podman2024quadlet]`, `[@oci2023runtimespec]`
 * [[research/05-reproducibility-caching-and-supply-chain]]: `[@dolstra2004nix]`, `[@lamb2022reproducible]`, `[@sigstore2024docs]`, `[@larsson2023composefs]`, `[@oci2023imagespec]`
 * [[research/06-benchmarking-and-evaluation-methodology]]: `[@harter2016slacker]`, `[@chen2022starlight]`, `[@podman2024storage]`, `[@larsson2023composefs]`, `[@walsh2021podmaninpodman]`
