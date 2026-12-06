@@ -41,7 +41,10 @@ Because `cpm` distributes packages as standard OCI images (e.g., on `ghcr.io`) b
 2. **Canonical `app_id` Keying for Lossless Migration & Auditability:**
    * Persistent data volumes live at `~/.local/share/cpm/volumes/<app_id>/`, decoupled from source repo or maintainer name.
    * `cpm audit` / `cpm diff` reports exact Git commit SHA, OCI digest, Sigstore OIDC identity, and `[sandbox]`/`[host_requirements]` diffs before activation; `cpm migrate <app_id> --to official` switches an incubating upstream app to a curated catalog in one command with zero data loss.
-3. **Automated PR Permission-Diff Gate (`cpm-diff-bot`):**
+3. **Cache-First Channel Promotion (`staging` $\rightarrow$ `unstable` $\rightarrow$ `stable`) & Per-Package Channel Mixing:**
+   * Base and mixin updates land on `staging` first; CI builds, conflict-checks, signs, and publishes all updated OCI layers to the binary cache before advancing `unstable` (cutting edge) and, after soak verification, `stable` via atomic TUF `Snapshot`/`Timestamp` metadata [@tuf2024spec; @sigstore2024docs].
+   * Because multi-base OCI layers isolate package dependencies cleanly, users tracking `stable` globally can selectively override individual packages onto `unstable` without destabilizing the rest of their profile.
+4. **Automated PR Permission-Diff Gate (`cpm-diff-bot`):**
    * Modeled on Flathub's `flathub/permissions` and `flatpak-builder-lint` separation [@flathub2024governance], every PR is automatically classified into:
      * **`LOW`:** Zero `[sandbox]` or `[host_requirements]` expansion, unchanged verified upstream identity, passing `cpm-lint` + conflict checks $\rightarrow$ fast-track delegated maintainer merge or controlled automerge.
      * **`MEDIUM`:** New app graduation under strict default-deny sandbox, or scoped portal/device addition $\rightarrow$ delegated maintainer review + lint pass.
