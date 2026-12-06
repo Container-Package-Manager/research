@@ -3,7 +3,9 @@ import type { TocHeading } from "../types.js";
 export function TableOfContents(props: { headings: TocHeading[] }) {
   const { headings } = props;
   if (headings.length === 0) {
-    return null;
+    return (
+      <aside class="hidden xl:block w-72 shrink-0" aria-hidden="true" />
+    );
   }
 
   return (

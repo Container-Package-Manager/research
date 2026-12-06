@@ -17,6 +17,8 @@ aliases:
 
 High-level narrative timeline of major research questions, verified/refuted assumptions, and architectural decisions across the `cpm` Master's thesis project. Fine-grained text diffs are tracked by Git (`git log -p`), while chapter-specific milestones are summarized in the `## Revision Log` table at the bottom of each [[INDEX|research chapter]].
 
+## Milestone Timeline
+
 | Date | Milestone / Pivot | Trigger & Evidence |
 | :--- | :--- | :--- |
 | 2026-12-06 | Initialized `cpm-research` Obsidian knowledge base under `docs/`, root `citations/` (16 primary HTML reference snapshots + BibTeX database), Devcontainer configuration, and TypeScript (`tsx`) consistency/index/Preact+DaisyUI static site automation | Repository initialization |
