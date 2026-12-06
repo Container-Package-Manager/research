@@ -37,7 +37,7 @@ This chapter investigates **multi-base layer mixing** for `cpm`—allowing a pac
 
 ### Transport & Lazy-Pulling Optimizations
 
-* **`zstd:chunked` & Partial Image Pulls (`[@podman2024storage]`):** `containers/storage` supports `zstd:chunked` (`enable_partial_images = "true"`), embedding a seekable TOC in `zstd` skippable frames so Podman can fetch only missing file chunks via HTTP range requests and hardlink/reflink matching files from locally cached layers (`chunked-manifest-cache`).
+* **`zstd:chunked` & Partial Image Pulls (`[@podman2024storage]`):** `containers/storage` supports `zstd:chunked` partial pulls via `[storage.options.pull_options]` (`enable_partial_images = "true"`, `use_hard_links = "true"`, and optional `convert_images = "true"`), allowing container pulls to reuse matching content that already exists on the local system via hard links rather than re-creating duplicate files.
 * **Lazy Container Provisioning (`[@harter2016slacker; @chen2022starlight]`):** Slacker (FAST '16) observed that container pulls dominate startup latency even though containers read only ~6.4% of image data on startup; Starlight (NSDI '22) demonstrated file-level delta synchronization over WANs. Similarly, OSTree [@walters2023ostree] achieves file-granularity deduplication across OS trees via hardlinked content-addressed objects.
 
 ## Same-Level Peer Alternatives to Test Against
@@ -48,7 +48,7 @@ This chapter investigates **multi-base layer mixing** for `cpm`—allowing a pac
 | **`Mix::OciLayerListDag`** | Synthesize OCI manifest `layers[]` by topologically sorting `[core_base, mixin_1..m, pkg_layer]` | Layer tar | Across identical layer digests | 100% standard OCI registry push/pull; works with stock Podman/crun | Fails if two mixins mutate the same stateful file (e.g. `/var/lib/rpm`, `ld.so.cache`) |
 | **`Mix::MountTimeMultiLowerOverlay`** | Unpack each base/mixin once; assemble `lowerdir=pkg:m2:m1:base` at container start | Layer dir | Per-layer only (unless hardlinked) | Zero image re-tar/re-push cost; dynamic per-invocation mixing | Kernel `overlayfs` `lowerdir` depth limits; requires direct mount or custom storage wiring |
 | **`Mix::ComposefsCasDeduplication`** | Merge DAG trees into an EROFS image pointing at a flat SHA-256 object store | **File** (`sha256`) | **Yes** (shared backing inodes across any build) | Eliminates *both* layer duplication and cross-layer identical-file duplication; `fs-verity` integrity | Requires `composefs` / EROFS mounting support and custom image/metadata builder |
-| **`Mix::ChunkedPullOverlay` (Orthogonal)** | Keep linear or DAG OCI layers encoded with `zstd:chunked` + `enable_partial_images` | File chunk | Partial (via local hardlink/reflink) | Drops network transfer even for distinct layer digests using standard OCI registries | Does not solve build-time `FROM` composition semantics on its own |
+| **`Mix::ChunkedPullOverlay` (Orthogonal)** | Keep linear or DAG OCI layers encoded with `zstd:chunked` (`enable_partial_images = "true"`, `use_hard_links = "true"`) | File chunk | Partial (via local hard links) | Drops network transfer and local duplication across cached content using standard OCI registries | Does not solve build-time `FROM` composition semantics on its own |
 
 ## The Layer-Mixing Correctness Problem (Deep Technical Analysis)
 

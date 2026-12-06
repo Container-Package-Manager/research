@@ -33,7 +33,7 @@ Welcome to the documentation, literature research, and architectural specificati
 ## 1. Core Architectural Rules (Non-Negotiable)
 
 1. **Pure Core, Swappable Impure Adapters ([[adr/001-pure-core-and-swappable-runtime-adapters|ADR-001]]):** `cpm-core` handles schemas (`schema_version = 1`), DAG resolution, static file/whiteout conflict verification, `cpm-build-v2` canonical hashing, and generation planning with zero subprocesses, network I/O, or `unsafe` code. Composition (`LayerComposer`) and execution (`ContainerRuntime`) live behind orthogonal traits so competing backends can be benchmarked fairly.
-2. **Git-Backed Recipes & Digest-Pinned Lockfiles ([[adr/002-git-backed-declarative-repo-and-oci-packages|ADR-002]]):** Every installed package pins an exact 40-hex Git commit SHA, digest-pinned OCI base/mixin references (`repo@sha256:...`), and canonical `BuildHash` in `cpm.lock`, enabling Nix-style binary cache substitution in standard OCI registries with Sigstore verification [@newman2022sigstore].
+2. **Git-Backed Recipes & Digest-Pinned Lockfiles ([[adr/002-git-backed-declarative-repo-and-oci-packages|ADR-002]]):** Every installed package pins an exact 40-hex Git commit SHA, digest-pinned OCI base/mixin references (`repo@sha256:...`), and canonical `BuildHash` in `cpm.lock`, enabling Nix-style binary cache substitution in standard OCI registries with Sigstore verification [@sigstore2024docs].
 3. **Explicit Multi-Base Conflict & Trigger Governance ([[adr/003-multi-base-layer-mixing-and-cas-dedup|ADR-003]]):** Sibling mixins may not silently overwrite regular files or issue cross-mixin `.wh.*` whiteouts; shared runtime caches (`/etc/ld.so.cache`, `fc-cache`) are synthesized deterministically by `cpm-compose`.
 4. **SELinux Enforcing & TTY Fidelity Invariants ([[research/04-host-integration-desktop-and-security]]):** Never apply `:Z` or `:z` to `$HOME` or `$PWD` (`:Z` is strictly reserved for `cpm`-owned private service volumes); pass `-t` in `cpm-shim` only when both `stdin` and `stdout` are TTYs.
 
@@ -66,7 +66,8 @@ Welcome to the documentation, literature research, and architectural specificati
 
 1. **Assumption Lifecycle (`## Assumptions`):** Assumptions are never deleted when falsified. Every assumption uses a lifecycle checkbox and `#assumption` tag (`- [ ] **Active:**`, `- [x] **Verified:**`, `- [-] **Refuted:**`). Per `scripts/check_consistency.ts`, no assumption may be marked `Verified` or `Refuted` without linking a dated experiment log (`[[experiments/YYYY-MM-DD-...]]`).
 2. **Dead-End Record (`## What Was Tried`):** Permanently records rejected approaches, prototype audits, and dead ends alongside *why* they were abandoned, while `## Conclusions` separates verified literature facts from active `cpm` hypotheses.
-3. **Milestone Tracking (`## Revision Log` & [[CHANGELOG]]):** Git tracks fine-grained line diffs (`git log -p`), while a compact 3-column `## Revision Log` at the bottom of each research chapter and [[CHANGELOG|docs/CHANGELOG.md]] track major pivots.
+3. **Downloaded-Source Citation Discipline:** Only cite claims verified directly against downloaded local sources archived in `citations/html/` and `citations/pdfs/` ([[citations/sources]]).
+4. **Milestone Tracking (`## Revision Log` & [[CHANGELOG]]):** Git tracks fine-grained line diffs (`git log -p`), while a compact 3-column `## Revision Log` at the bottom of each research chapter and [[CHANGELOG|docs/CHANGELOG.md]] track major pivots.
 
 ---
 

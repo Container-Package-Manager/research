@@ -29,7 +29,7 @@ Distributing packages for immutable Linux desktops (Fedora Atomic / Bazzite) and
 `cpm` adopts a Nix-inspired Git package repository model coupled with digest-pinned OCI container images as the binary package format ([[architecture/git-repo-and-generation-model]]):
 1. **Git Package Repository (`releases/`, `mixins/`, `packages/`):** Recipes (`pkg.toml` + `Containerfile` + context) are stored in Git repositories referenced by URL/path and branch/tag in `cpm.toml`.
 2. **Digest-Pinned Lockfile (`cpm.lock`):** Every resolved dependency pins its exact 40-hex Git commit SHA (`rev`), resolved `PinnedOciRef` (`repo@sha256:...`) for bases and mixins, and canonical `cpm-build-v2` `BuildHash`.
-3. **OCI Registries as Binary Caches:** Built package and mixin layers are pushed/pulled from standard OCI registries keyed by `BuildHash` and optionally verified with Sigstore/cosign [@newman2022sigstore].
+3. **OCI Registries as Binary Caches:** Built package and mixin layers are pushed/pulled from standard OCI registries keyed by `BuildHash` and optionally verified with Sigstore/Cosign [@sigstore2024docs].
 4. **Atomic Generations:** `cpm sync` materializes `~/.local/share/cpm/generations/<N>` and atomically switches `~/.local/share/cpm/current` without touching host `/usr`.
 
 ## Consequences

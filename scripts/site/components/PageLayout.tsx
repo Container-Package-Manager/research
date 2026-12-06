@@ -46,8 +46,8 @@ export function PageLayout(props: {
             <Header currentPage={page} homeHref={homeHref} />
 
             <div class="flex-1 flex w-full">
-              <main class="flex-1 min-w-0 w-full px-6 sm:px-10 lg:px-14 py-10 lg:py-12">
-                <div class="max-w-[52rem] mx-auto w-full">
+              <main class="flex-1 min-w-0 w-full px-5 sm:px-8 lg:px-12 py-8 lg:py-10">
+                <div class="max-w-[74rem] mx-auto w-full">
                   <ArticleHeader page={page} />
 
                   <article

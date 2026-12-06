@@ -1,0 +1,4 @@
+[submodule "citations/pdfs"]
+	path = citations/pdfs
+	url = git@github.com:Container-Package-Manager/research-pdfs.git
+	update = none

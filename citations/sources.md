@@ -18,7 +18,7 @@ aliases:
 # Master Citation Sources, Local PDFs, and Reference HTML Index
 
 > [!IMPORTANT]
-> Every `[@citekey]` used across `docs/research/`, `docs/architecture/`, `docs/adr/`, and `docs/experiments/` MUST have a corresponding entry in both `citations/references.bib` and the table below, backed by downloaded local reference HTML snapshots in `citations/html/<citekey>.html` (and optional full-text PDFs in `citations/pdfs/<citekey>.pdf`). Run `make check` (`npx tsx scripts/check_consistency.ts`) to validate citation and file integrity.
+> Every `[@citekey]` used across `docs/research/`, `docs/architecture/`, `docs/adr/`, and `docs/experiments/` MUST have a corresponding entry in both `citations/references.bib` and the table below, backed by downloaded local reference HTML snapshots in `citations/html/<citekey>.html` and reference PDFs in `citations/pdfs/<citekey>.pdf`. **Epistemic Source Rule:** Only cite claims verified directly from downloaded local files in `citations/pdfs/` and `citations/html/`. Run `make check` (`npx tsx scripts/check_consistency.ts`) to validate citation and file integrity.
 
 ## Citation Registry Table
 
@@ -38,7 +38,7 @@ aliases:
 | `[@walters2023ostree]` | OSTree: Operating System and Container Binary Deployment | OSTree Docs (2023) | https://ostreedev.github.io/ostree/introduction/ | `walters2023ostree.pdf` | `walters2023ostree.html` | LGPL-2.0+ / Public Docs |
 | `[@larsson2018flatpak]` | Flatpak Architecture, Sandboxing, and XDG Desktop Portals | Flatpak Docs (2024) | https://docs.flatpak.org/en/latest/under-the-hood.html | `larsson2018flatpak.pdf` | `larsson2018flatpak.html` | LGPL-2.1+ / Public Docs |
 | `[@lamb2022reproducible]` | Reproducible Builds: Increasing the Integrity of Software Supply Chains | IEEE Software 39(2) (2022) | `10.1109/MS.2021.3073045` (arXiv:2104.06020) | `lamb2022reproducible.pdf` | `lamb2022reproducible.html` | arXiv Open Copy |
-| `[@newman2022sigstore]` | Sigstore: Software Signing for Everybody | ACM CCS '22 (2022) | `10.1145/3548606.3560596` | `newman2022sigstore.pdf` | `newman2022sigstore.html` | Apache-2.0 Docs / ACM CCS '22 |
+| `[@sigstore2024docs]` | Sigstore Overview: Keyless Signing with Cosign, Fulcio, and Rekor | OpenSSF / Sigstore Docs (2024) | https://docs.sigstore.dev/ | `sigstore2024docs.pdf` | `sigstore2024docs.html` | Apache-2.0 / Public Docs |
 | `[@distrobox2024docs]` | Distrobox: Host-Integrated Linux Containers on Immutable Systems | GitHub Docs (2024) | https://github.com/89luca89/distrobox | `distrobox2024docs.pdf` | `distrobox2024docs.html` | GPL-3.0 / Public Docs |
 
 ## Chapter-to-Citation Cross-Reference
@@ -47,17 +47,17 @@ aliases:
 * [[research/02-multi-base-layer-composition-and-dedup]]: `[@oci2023imagespec]`, `[@overlayfs2024kernel]`, `[@larsson2023composefs]`, `[@podman2024storage]`, `[@harter2016slacker]`, `[@chen2022starlight]`, `[@walters2023ostree]`
 * [[research/03-runtime-detachment-and-podman-isolation]]: `[@walsh2021podmaninpodman]`, `[@podman2024storage]`, `[@oci2023runtimespec]`, `[@podman2024quadlet]`, `[@larsson2023composefs]`
 * [[research/04-host-integration-desktop-and-security]]: `[@larsson2018flatpak]`, `[@distrobox2024docs]`, `[@podman2024quadlet]`, `[@oci2023runtimespec]`
-* [[research/05-reproducibility-caching-and-supply-chain]]: `[@dolstra2004nix]`, `[@lamb2022reproducible]`, `[@newman2022sigstore]`, `[@larsson2023composefs]`, `[@oci2023imagespec]`
+* [[research/05-reproducibility-caching-and-supply-chain]]: `[@dolstra2004nix]`, `[@lamb2022reproducible]`, `[@sigstore2024docs]`, `[@larsson2023composefs]`, `[@oci2023imagespec]`
 * [[research/06-benchmarking-and-evaluation-methodology]]: `[@harter2016slacker]`, `[@chen2022starlight]`, `[@podman2024storage]`, `[@larsson2023composefs]`, `[@walsh2021podmaninpodman]`
 
 ## Optional Private PDF Submodule (`citations/pdfs/`)
 
-Full-text academic PDFs in `citations/pdfs/` can be tracked in an optional private Git submodule (`Container-Package-Manager/research-pdfs`) configured with `update = none` in `.gitmodules` so public clones and CI checks succeed without private credentials:
+Full-text academic and archival reference PDFs in `citations/pdfs/` are tracked in the private Git submodule `git@github.com:Container-Package-Manager/research-pdfs.git` configured with `update = none` in `.gitmodules` so public clones and CI checks succeed without private credentials:
 
 ```bash
 # Public / anonymous clone (submodule skipped automatically via update = none):
 git clone https://github.com/Container-Package-Manager/research.git
 
-# Authorized researcher opt-in PDF checkout (once submodule is configured):
+# Authorized researcher opt-in PDF checkout:
 git submodule update --init --checkout citations/pdfs
 ```

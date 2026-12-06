@@ -29,7 +29,7 @@ export function ArticleHeader(props: { page: PageEntry }) {
   const visibleTags = fm.tags.slice(0, 6);
 
   return (
-    <div class="mb-8 pb-5 border-b border-base-300 space-y-2.5">
+    <div class="mb-7 pb-5 border-b border-base-300 space-y-2.5">
       <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-mono text-base-content/75">
         <span class="badge badge-neutral font-mono font-semibold">{fm.id}</span>
         <span class={`badge ${statusClass} badge-sm font-mono font-semibold`}>
@@ -45,6 +45,10 @@ export function ArticleHeader(props: { page: PageEntry }) {
         )}
         <span class="text-base-content/35">·</span>
         <span>updated {fm.date}</span>
+        <span class="text-base-content/35 hidden sm:inline">·</span>
+        <span class="text-base-content/55 text-xs hidden sm:inline">
+          {page.repoRelPath}
+        </span>
       </div>
 
       {visibleTags.length > 0 && (

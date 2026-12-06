@@ -35,6 +35,11 @@ export async function compileTailwindCss(
   }
 }
 
+/* Rotate sidebar chevron smoothly when <details> is open */
+details[open] > summary .sidebar-chevron {
+  transform: rotate(180deg);
+}
+
 /* Bind @tailwindcss/typography (.prose) directly to DaisyUI's high-contrast theme variables */
 .prose {
   --tw-prose-body: oklch(var(--bc));
@@ -54,8 +59,13 @@ export async function compileTailwindCss(
   --tw-prose-th-borders: oklch(var(--b3));
   --tw-prose-td-borders: oklch(var(--b3));
   color: oklch(var(--bc));
-  font-size: 1.05rem;
-  line-height: 1.8;
+  font-size: 1.03rem;
+  line-height: 1.78;
+}
+
+/* Smart Measure: comfortable 74ch reading column for prose text, while tables & diagrams use full container width */
+.prose > :where(p, ul, ol, blockquote, h1, h2, h3, h4, hr, [role="note"]) {
+  max-width: 74ch;
 }
 
 .prose :where(p, li, td, th, strong, h1, h2, h3, h4) {
@@ -63,13 +73,13 @@ export async function compileTailwindCss(
 }
 
 .prose :where(p) {
-  margin-top: 1.15em;
-  margin-bottom: 1.15em;
+  margin-top: 1.1em;
+  margin-bottom: 1.1em;
 }
 
 .prose :where(li) {
-  margin-top: 0.4em;
-  margin-bottom: 0.4em;
+  margin-top: 0.35em;
+  margin-bottom: 0.35em;
 }
 
 .prose :where(h1) {
@@ -83,17 +93,17 @@ export async function compileTailwindCss(
 .prose :where(h2) {
   font-weight: 700;
   letter-spacing: -0.015em;
-  margin-top: 2.75rem;
+  margin-top: 2.5rem;
   margin-bottom: 1rem;
-  padding-bottom: 0.5rem;
+  padding-bottom: 0.45rem;
   border-bottom: 1px solid oklch(var(--b3));
 }
 
 .prose :where(h3) {
   font-weight: 600;
   letter-spacing: -0.01em;
-  margin-top: 2rem;
-  margin-bottom: 0.75rem;
+  margin-top: 1.9rem;
+  margin-bottom: 0.7rem;
 }
 
 .prose :where(a):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
@@ -114,8 +124,8 @@ export async function compileTailwindCss(
   color: oklch(var(--bc));
   border: 1px solid oklch(var(--b3));
   border-radius: 0.375rem;
-  padding: 0.12rem 0.38rem;
-  font-size: 0.86em;
+  padding: 0.1rem 0.36rem;
+  font-size: 0.85em;
   font-weight: 500;
 }
 
@@ -135,26 +145,32 @@ export async function compileTailwindCss(
 }
 
 .prose :where(table) {
-  font-size: 0.925rem;
-  line-height: 1.6;
+  font-size: 0.91rem;
+  line-height: 1.55;
   margin: 0;
+  width: 100%;
 }
 
 .prose :where(thead th) {
   background-color: oklch(var(--b2));
   color: oklch(var(--bc));
-  padding: 0.8rem 1rem;
+  padding: 0.7rem 0.9rem;
   font-weight: 600;
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   letter-spacing: 0.01em;
   border-bottom: 1px solid oklch(var(--b3));
 }
 
 .prose :where(tbody td) {
   color: oklch(var(--bc));
-  padding: 0.8rem 1rem;
+  padding: 0.7rem 0.9rem;
   vertical-align: top;
   border-bottom: 1px solid oklch(var(--b3) / 0.7);
+}
+
+.prose :where(tbody td a) {
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .prose :where(tbody tr:last-child td) {

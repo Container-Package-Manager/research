@@ -24,19 +24,19 @@ In Nix [@dolstra2004nix], a package's cryptographic build hash acts simultaneous
 
 When generalizing `ctpm`'s single-base canonical hasher (`ctpm-build-v1`) to `cpm`'s multi-base DAG package model, two requirements arise:
 1. **Canonical Multi-Base Input Hashing (`cpm-build-v2`):** The build hash must deterministically incorporate an ordered/topological set of base & mixin digests, composition mode, `Containerfile` bytes, sorted context tree, and merged build arguments—independent of filesystem traversal order or map iteration order.
-2. **Bit-for-Bit Reproducibility & Supply-Chain Verification:** Because OCI image tarballs embed timestamps, file ordering, and user/group IDs that vary across builds unless normalized [@lamb2022reproducible], `cpm` must distinguish **input-addressed caching** (keyed by canonical `BuildHash` + OCI registry tags) from **cryptographically verified artifacts** signed via Sigstore/cosign [@newman2022sigstore] and `fs-verity` [@larsson2023composefs].
+2. **Bit-for-Bit Reproducibility & Supply-Chain Verification:** Because OCI image tarballs embed archive timestamps and `readdir(3)` file ordering that can vary across builds unless normalized [@lamb2022reproducible], `cpm` must distinguish **input-addressed caching** (keyed by canonical `BuildHash` + OCI registry tags) from **cryptographically verified artifacts** signed via Sigstore/Cosign [@sigstore2024docs] and `fs-verity` [@larsson2023composefs].
 
 ## Literature Survey & Paper Notes
 
 ### Reproducible Builds & OCI Normalization (`[@lamb2022reproducible; @oci2023imagespec]`)
 
-* **Sources of Non-Determinism (`[@lamb2022reproducible]`):** Lamb and Zacchiroli categorize build non-determinism into timestamps (`mtime` in archives, `__DATE__`), filesystem `readdir()` traversal order, locale/TZ environment leakage, and embedded build paths. Standard `podman build` invocations inherit host clock timestamps in generated tar layer headers, causing identical `Containerfile` builds to yield different OCI layer `diff_id` digests across runs.
-* **OCI Image Determinism Controls (`[@oci2023imagespec]`):** Setting `SOURCE_DATE_EPOCH`, pinning `--timestamp`, sorting tar entries lexicographically, and stripping variable build caches allows OCI builders (`buildah --timestamp`) or `composefs` metadata generators to emit reproducible layer digests.
+* **Sources of Non-Determinism (`[@lamb2022reproducible]`):** Lamb and Zacchiroli categorize build non-determinism into build timestamps (including `.zip`/`.tar` archive metadata and `__DATE__` macros) and filesystem `readdir(3)` traversal order. Standard container builds can inherit host timestamps in generated tar layer headers unless normalized.
+* **OCI Image Determinism Controls (`[@oci2023imagespec]`):** Setting `SOURCE_DATE_EPOCH` [@lamb2022reproducible], fixing archive timestamps, sorting tar entries lexicographically, and stripping variable build caches allows OCI builders to emit reproducible layer digests.
 
-### Input Addressing vs. Content Addressing (`[@dolstra2004nix; @newman2022sigstore; @larsson2023composefs]`)
+### Input Addressing vs. Content Addressing (`[@dolstra2004nix; @sigstore2024docs; @larsson2023composefs]`)
 
 * **Input-Addressed Binary Substitution (`[@dolstra2004nix]`):** Even if `dnf install` inside a `Containerfile` produces minor timestamp variance across independent local rebuilds, keying remote OCI binary caches by `BuildHash` (hash of *inputs*: pinned Git recipe + base/mixin digests + `Containerfile` + context + args) allows every client to substitute the exact same cached OCI artifact (`<registry>/<pkg>:<build_hash_short>`).
-* **Keyless Signing & Transparency Logs (`[@newman2022sigstore]`):** Sigstore (cosign + Fulcio OIDC + Rekor transparency log) attaches verifiable provenance signatures to OCI image digests in standard registries without requiring end users to manage long-lived PGP keyrings.
+* **Keyless Signing & Transparency Logs (`[@sigstore2024docs]`):** Sigstore (Cosign + Fulcio certificate authority + Rekor transparency log) uses OIDC identity tokens and ephemeral signing keys to attach verifiable, publicly auditable provenance signatures to OCI artifacts without requiring end users to manage long-lived keypairs.
 * **Kernel-Enforced File Integrity (`[@larsson2023composefs]`):** When using the `composefs` backend, signing the single compact EROFS superblock digest transitively protects every file in the composed multi-base tree via kernel `fs-verity`, preventing post-pull tampering in user-writable storage.
 
 ## Same-Level Peer Alternatives to Test Against
@@ -65,7 +65,7 @@ When generalizing `ctpm`'s single-base canonical hasher (`ctpm-build-v1`) to `cp
 
 ## Conclusions
 
-* **From Literature (`[@dolstra2004nix; @lamb2022reproducible; @newman2022sigstore; @larsson2023composefs]`):** Combining Nix-style input-addressed cache keys with OCI timestamp normalization, Sigstore signature verification, and `composefs`/`fs-verity` integrity bridges reproducible build theory and cloud-native container distribution.
+* **From Literature (`[@dolstra2004nix; @lamb2022reproducible; @sigstore2024docs; @larsson2023composefs]`):** Combining Nix-style input-addressed cache keys with `SOURCE_DATE_EPOCH` normalization, Sigstore keyless verification, and `composefs`/`fs-verity` integrity bridges reproducible build theory and cloud-native container distribution.
 * **For `cpm`:** Generalizing `ctpm-build-v1` into `cpm-build-v2` provides the cryptographic backbone for multi-base DAG caching (`[A-RES-05-1]`–`[A-RES-05-3]`).
 
 ## Revision Log

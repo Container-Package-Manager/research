@@ -19,10 +19,10 @@ export function Sidebar(props: {
         id="cpm-sidebar"
         class="bg-base-200 text-base-content w-80 h-full overflow-y-auto border-r border-base-300"
       >
-        <div class="h-16 px-5 border-b border-base-300 flex items-center justify-between">
+        <div class="h-12 px-5 border-b border-base-300 flex items-center justify-between sticky top-0 z-10 bg-base-200/95 backdrop-blur">
           <a
             href={homeHref}
-            class="font-mono font-bold text-base text-base-content hover:text-primary transition-colors"
+            class="font-mono font-bold text-sm text-base-content hover:text-primary transition-colors"
           >
             cpm <span class="text-base-content/60 font-normal">/ research</span>
           </a>
@@ -35,55 +35,68 @@ export function Sidebar(props: {
           </label>
         </div>
 
-        <ul
-          class="menu menu-md px-3 py-4 gap-1.5 w-full"
-          aria-label="Knowledge Base Navigation"
-        >
+        <nav class="px-3 py-4 space-y-3" aria-label="Knowledge Base Navigation">
           {navGroups.map((group, groupIdx) => (
-            <li key={group.title}>
-              <details open data-nav-group={String(groupIdx)}>
-                <summary class="font-mono text-xs font-bold uppercase tracking-wider text-base-content/80 py-2">
-                  <span class="flex-1">{group.title}</span>
+            <details key={group.title} open data-nav-group={String(groupIdx)}>
+              <summary class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg cursor-pointer select-none list-none [&::-webkit-details-marker]:hidden hover:bg-base-300/60 transition-colors">
+                <span class="font-mono text-[0.72rem] font-bold uppercase tracking-wider text-base-content/75">
+                  {group.title}
+                </span>
+                <span class="flex items-center gap-1.5 shrink-0">
                   <span class="badge badge-ghost badge-xs font-mono text-base-content/60">
                     {group.badge}
                   </span>
-                </summary>
-                <ul class="mt-1 space-y-0.5">
-                  {group.items.map((item, idx) => {
-                    const isActive =
-                      item.outRelHtmlPath === currentPage.outRelHtmlPath;
-                    const href = computeRelativeHref(
-                      currentPage.outRelHtmlPath,
-                      item.outRelHtmlPath
-                    );
-                    const numPrefix = String(idx + 1).padStart(2, "0") + ".";
-                    const cleanTitle = item.frontmatter.title.replace(
-                      /^ADR-\d+:\s*/i,
-                      ""
-                    );
-                    return (
-                      <li key={item.outRelHtmlPath}>
-                        <a
-                          href={href}
-                          class={`flex items-baseline gap-2 text-[0.875rem] leading-snug py-2 rounded-lg transition-colors ${
-                            isActive
-                              ? "active bg-primary/10 text-primary font-semibold border-l-2 border-primary"
-                              : "text-base-content/85 hover:text-base-content"
-                          }`}
-                        >
-                          <span class="font-mono text-xs font-semibold text-primary shrink-0">
-                            {numPrefix}
-                          </span>
-                          <span>{cleanTitle}</span>
-                        </a>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </details>
-            </li>
+                  <svg
+                    class="sidebar-chevron w-3.5 h-3.5 text-base-content/50 transition-transform duration-150"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M19 9l-7 7-7-7"
+                    />
+                  </svg>
+                </span>
+              </summary>
+              <ul class="mt-1 space-y-0.5 pl-1">
+                {group.items.map((item, idx) => {
+                  const isActive =
+                    item.outRelHtmlPath === currentPage.outRelHtmlPath;
+                  const href = computeRelativeHref(
+                    currentPage.outRelHtmlPath,
+                    item.outRelHtmlPath
+                  );
+                  const numPrefix = String(idx + 1).padStart(2, "0") + ".";
+                  const cleanTitle = item.frontmatter.title.replace(
+                    /^ADR-\d+:\s*/i,
+                    ""
+                  );
+                  return (
+                    <li key={item.outRelHtmlPath}>
+                      <a
+                        href={href}
+                        data-active={isActive ? "true" : undefined}
+                        class={`flex items-baseline gap-2 px-2.5 py-1.5 text-[0.84rem] leading-snug font-medium border-l-2 rounded-r-lg transition-colors ${
+                          isActive
+                            ? "bg-primary/15 text-primary border-primary"
+                            : "text-base-content/85 border-transparent hover:text-base-content hover:bg-base-300/50"
+                        }`}
+                      >
+                        <span class="font-mono text-[0.72rem] font-semibold text-primary shrink-0">
+                          {numPrefix}
+                        </span>
+                        <span>{cleanTitle}</span>
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </details>
           ))}
-        </ul>
+        </nav>
       </aside>
       <script
         dangerouslySetInnerHTML={{
@@ -103,7 +116,7 @@ export function Sidebar(props: {
     if (savedScroll !== null) {
       sidebar.scrollTop = parseInt(savedScroll, 10) || 0;
     } else {
-      var activeLink = sidebar.querySelector("a.active");
+      var activeLink = sidebar.querySelector('a[data-active="true"]');
       if (activeLink && activeLink.scrollIntoView) {
         activeLink.scrollIntoView({ block: "nearest" });
       }

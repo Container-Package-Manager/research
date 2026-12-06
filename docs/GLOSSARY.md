@@ -43,7 +43,7 @@ This glossary translates the container, filesystem, functional-packaging, and SE
 | **`OverlayFS` (`lowerdir`)** | The Linux kernel union filesystem (`[@overlayfs2024kernel]`) that stacks multiple read-only `lowerdir` directories (`lower1:lower2:base`, left-most wins) beneath an optional writable `upperdir` into one unified view. |
 | **Whiteout File (`.wh.<name>`)** | A special marker file inside an OCI tar layer that tells `OverlayFS` to hide/delete a file from lower layers. In multi-base mixing, unintended whiteouts in one mixin can accidentally delete files from a sibling mixin. |
 | **`composefs` (`EROFS` + `CAS`)** | A Linux container storage architecture (`[@larsson2023composefs]`) that stores directory metadata in a compact read-only EROFS image while storing every unique file payload once by SHA-256 in a flat Content-Addressed Store (`objects/`), allowing containers to share both disk blocks and kernel RAM page cache. |
-| **`zstd:chunked` (`enable_partial_images`)** | A `containers/storage` extension (`[@podman2024storage]`) that embeds a file-offset table of contents inside `zstd` skippable frames so Podman can download only missing files via HTTP range requests and hardlink/reflink matching local files. |
+| **`zstd:chunked` (`enable_partial_images`)** | A `containers/storage` pull option (`[@podman2024storage]`) enabling partial image pulls that reuse content already present on the system via hard links (`use_hard_links = "true"`). |
 | **Trigger Layer (`ldconfig`, `fc-cache`)** | A small synthesized top layer generated after mixing independent base/mixin trees so shared dynamic linker caches (`/etc/ld.so.cache`), font caches, and GTK schemas know about libraries from all mixins. |
 
 ---

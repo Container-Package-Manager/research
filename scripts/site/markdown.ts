@@ -95,15 +95,17 @@ function resolveWikilinksAndCitations(
     "citations/sources.html"
   );
 
+  // Protect code spans/blocks AND already-transformed backticked cite/asset tags
   let processed = markdown.replace(/```[\s\S]*?```|`[^`\n]+`/g, (match) => {
+    let replacement = match;
     if (/^`\[@[A-Za-z0-9_:-]+\]`$/.test(match)) {
       const key = match.slice(3, -2);
       if (currentPage.repoRelPath === "citations/sources.md") {
-        return `<code id="cite-${key}" class="font-mono font-semibold">[@${key}]</code>`;
+        replacement = `<code id="cite-${key}" class="font-mono font-semibold text-primary">[@${key}]</code>`;
+      } else {
+        replacement = `<a href="${hrefToSources}#cite-${key}" class="not-prose inline rounded bg-primary/10 px-1 py-0.5 text-[0.82em] font-mono text-primary no-underline hover:bg-primary/20 transition-colors">[@${key}]</a>`;
       }
-      return `<a href="${hrefToSources}#cite-${key}" class="inline-flex items-center rounded bg-primary/10 px-1.5 py-0.5 text-[0.82em] font-mono text-primary no-underline hover:bg-primary/20 transition-colors">[@${key}]</a>`;
-    }
-    if (
+    } else if (
       currentPage.repoRelPath === "citations/sources.md" &&
       /^`[a-z0-9_:-]+\.(pdf|html)`$/i.test(match)
     ) {
@@ -111,10 +113,10 @@ function resolveWikilinksAndCitations(
       const subFolder = filename.endsWith(".pdf") ? "pdfs" : "html";
       const targetRel = `citations/${subFolder}/${filename}`;
       const href = computeRelativeHref(currentPage.outRelHtmlPath, targetRel);
-      return `<a href="${href}" class="link link-primary font-mono">${filename}</a>`;
+      replacement = `<a href="${href}" class="link link-primary font-mono text-xs">${filename}</a>`;
     }
     const idx = codePlaceholders.length;
-    codePlaceholders.push(match);
+    codePlaceholders.push(replacement);
     return `@@CODE_PLACEHOLDER_${idx}@@`;
   });
 
@@ -178,7 +180,7 @@ function resolveWikilinksAndCitations(
     return `[${display}](${href})`;
   });
 
-  // Resolve [@citekey] and [@key1; @key2] citations as scannable pill badges
+  // Resolve [@citekey] and [@key1; @key2] citations as inline wrappable pills
   processed = processed.replace(
     /\[(@[A-Za-z0-9_:-]+(?:\s*;\s*@[A-Za-z0-9_:-]+)*)\]/g,
     (_full, inner: string) => {
@@ -188,9 +190,9 @@ function resolveWikilinksAndCitations(
         .filter(Boolean);
       const links = keys.map(
         (k) =>
-          `<a href="${hrefToSources}#cite-${k}" class="text-primary no-underline hover:underline">@${k}</a>`
+          `<a href="${hrefToSources}#cite-${k}" class="rounded bg-primary/10 px-1 py-0.5 text-primary no-underline hover:bg-primary/20 transition-colors">@${k}</a>`
       );
-      return `<span class="not-prose inline-flex items-center rounded bg-primary/10 border border-primary/20 px-1.5 py-0.5 text-[0.78em] font-mono leading-none align-baseline mx-0.5">[${links.join(
+      return `<span class="not-prose font-mono text-[0.82em] text-base-content/70">[${links.join(
         "; "
       )}]</span>`;
     }
@@ -234,9 +236,9 @@ function transformAlertsAndAssumptions(
       const style = ALERT_STYLES[kind] ?? ALERT_STYLES.NOTE;
       const renderedInner = inlineParser.parse(alertBody.join("\n")) as string;
       out.push(
-        `<div role="note" class="my-7 rounded-xl border ${style.borderClass} border-l-4 ${style.bgClass} px-5 py-4">`,
+        `<div role="note" class="my-6 rounded-xl border ${style.borderClass} border-l-4 ${style.bgClass} px-5 py-4">`,
         `<div class="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider ${style.titleClass} mb-1.5"><svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${style.iconPath}"/></svg><span>${style.label}</span></div>`,
-        `<div class="text-[0.97rem] leading-relaxed [&>p]:my-1.5 [&>p:first-child]:mt-0 [&>p:last-child]:mb-0 [&>ul]:my-2">${renderedInner}</div>`,
+        `<div class="text-[0.96rem] leading-relaxed [&>p]:my-1.5 [&>p:first-child]:mt-0 [&>p:last-child]:mb-0 [&>ul]:my-2">${renderedInner}</div>`,
         `</div>`
       );
       continue;
