@@ -25,11 +25,5 @@
     "tailwindcss": "^3.4.17",
     "tsx": "^4.19.0",
     "typescript": "^5.6.0"
-  },
-  "dependencies": {
-    "billion-context": "^0.1.219",
-    "pi-subagents": "^0.90.0",
-    "version": "^0.1.2",
-    "view": "^1.1.1"
   }
 }
