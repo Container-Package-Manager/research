@@ -99,7 +99,48 @@ Each `cpm.toml` declares host release/arch (`"auto"` or explicit), binary cache 
 * Canonical `cpm-build-v2` `build_hash` (64 lowercase hex)
 * Local detached store tag / `composefs` superblock digest and pre-materialized bundle manifest
 
-## 4. Dual-Scope Atomic Generation Switching & Garbage Collection
+## 4. Multi-Source Federation, Release Branches, Upstream Incubation & Source Migration
+
+Because binary packages are standard OCI images (e.g., on `ghcr.io`), `cpm` supports multiple repository sources simultaneously in `cpm.toml` while keeping shared base/mixin deduplication intact [@tuf2024spec; @flathub2024governance]:
+
+```toml
+schema_version = 1
+release_target = "fedora-43"            # Selects release/fedora-43 branch & signed catalog
+
+[sources.core_bases]
+git = "https://github.com/Container-Package-Manager/cpm-core-bases"
+branch = "release/fedora-43"
+
+[sources.official]
+catalog = "oci://ghcr.io/container-package-manager/catalog:fedora-43"   # TUF-signed index
+
+[sources.upstream_mytool]
+git = "https://github.com/acme/mytool"  # Upstream-hosted incubation repo
+oci = "ghcr.io/acme/mytool"
+verify_oidc = "https://github.com/acme/mytool/.github/workflows/release.yml"
+
+[packages."com.acme.MyTool"]
+source = "upstream_mytool"              # Switch to "official" later via `cpm migrate`
+```
+
+```mermaid
+flowchart LR
+    PR["Package PR (Upstream or Curated Repo)"] --> Lint["cpm-lint + Build + Conflict Check"]
+    PR --> Diff["cpm-diff-bot (Sandbox & Host-Req Permission Diff)"]
+    Diff -->|"LOW: 0 Permission Diff + Verified Digest"| FastTrack["Fast-Track Maintainer / Auto-Merge"]
+    Diff -->|"MEDIUM: New App / Scoped Portal"| MaintRev["Delegated Maintainer Review"]
+    Diff -->|"HIGH: Broad Host FS / X11 / Ownership Change"| SecMod["Separate Security-Moderator Approval"]
+    FastTrack --> Catalog["Per-Release TUF-Signed Catalog Index"]
+    MaintRev --> Catalog
+    SecMod --> Catalog
+```
+
+1. **Upstream-First Incubation:** App authors can host `pkg.toml` + `Containerfile` in their own Git repository, publish signed OCI layers to `ghcr.io/<org>/<app>` referencing Tier-1 `cpm-core-bases` mixins (preserving cross-repo deduplication), and ship to users immediately before submitting to a curated catalog.
+2. **User Auditability (`cpm audit` & `cpm diff`):** Before activating any update or new source, `cpm` displays the exact Git commit SHA, OCI registry digest, Sigstore OIDC identity [@sigstore2024docs], and a highlighted diff of `[sandbox]` permissions and `[host_requirements]`.
+3. **Lossless Upstream Migration (`cpm migrate <app_id> --to official`):** Because persistent app state is stored strictly under `~/.local/share/cpm/volumes/<app_id>/` (keyed by canonical reverse-DNS `app_id`, never by source repo or maintainer name), graduating an installed app from an incubating upstream repo to `official`—or transferring maintainers between repositories—updates only the package source binding while preserving user data and auditing any permission delta.
+4. **Release-Target Branches Without Submodule Churn:** Release targets (`fedora-42`, `fedora-43`, `debian-13`) live as clean branches on `cpm-core-bases` and per-release TUF-signed catalog artifacts rather than $B \times S$ mirrored Git submodules, avoiding noisy superproject bump commits while preserving atomic per-release pinning.
+
+## 5. Dual-Scope Atomic Generation Switching & Garbage Collection
 
 ```mermaid
 flowchart TD

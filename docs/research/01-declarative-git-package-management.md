@@ -47,6 +47,7 @@ Because `cpm` adopts Flatpak's dual `--system`/`--user` installation scopes, unp
 | **Image Format & Composition** | OSTree repo with rigid two-tier `(App + single Runtime)` + `Sdk.Extension`s | **Standard OCI images & `Containerfile`s** supporting **arbitrary multi-base DAG mixins** (`core_base` + `mixins[]`) over standard OCI registries |
 | **Workload Scope** | Primarily desktop GUI apps (`/app` prefix, portal-first) | **Uniform CLI, GUI, and systemd service packages** (native POSIX pipes/`$PWD`/TTY for CLI; Flatpak-level sandbox + portals for GUI) |
 | **Host Capability Constraints** | Coarse arch/runtime matching + static `finish-args` | **Explicit `[host_requirements]`** (kernel, GPU/Vulkan/CUDA, CPU ISA, Wayland/portal availability) validated at resolve time before pull |
+| **Multi-Repo Federation** | Central Flathub org (`flathub/<app>`) + optional third-party OSTree remotes (`[@flathub2024governance]`) | **Federated Git + OCI (`ghcr.io`) sources** sharing Tier-1 core mixins via TUF-style delegations (`[@tuf2024spec]`): apps incubate in upstream repos and migrate cleanly by `app_id` ([[research/05-reproducibility-caching-and-supply-chain]]) |
 * **Mutable Pet Containers (`[@distrobox2024docs]`):** Distrobox wraps Podman/Docker to integrate distro containers with the host `$HOME`, `$PWD`, and `.desktop` launchers. While ergonomic on immutable desktops, Distrobox containers are imperative and mutable (`apt`/`dnf` inside a long-lived container), lacking Git-pinned recipes, lockfiles, deterministic build hashes, or multi-base layer deduplication.
 
 ### Audit of the Prior `ctpm` Prototype Design
@@ -101,3 +102,4 @@ To evaluate `cpm`'s Git-backed OCI package model rigorously, competing alternati
 | 2026-12-06 | Initialized chapter surveying Nix/Guix/OSTree/Flatpak/Distrobox and auditing `ctpm` baseline | Repo initialization & [[adr/002-git-backed-declarative-repo-and-oci-packages\|ADR-002]] |
 | 2026-12-06 | Added Flatpak system-wide vs. per-user installation scope context | [[adr/004-flatpak-inspired-user-and-system-scopes\|ADR-004]] |
 | 2026-12-06 | Added explicit Flatpak convergence vs. divergence table and declarative `[host_requirements]` positioning | [[adr/005-host-requirements-and-portal-sandboxing\|ADR-005]] |
+| 2026-12-06 | Added multi-repo Git+OCI federation & TUF delegation positioning in Flatpak comparison | [[adr/006-federated-multi-repo-governance-and-permission-diff-ci\|ADR-006]] |

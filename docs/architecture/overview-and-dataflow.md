@@ -30,9 +30,9 @@ aliases:
 
 ```mermaid
 flowchart TD
-    subgraph Declarative_Inputs["Declarative Inputs & Git Package Repo"]
+    subgraph Declarative_Inputs["Declarative Inputs & Federated Git/OCI Sources"]
         UserCfg["User/System Manifest (cpm.toml)"]
-        GitRepo["Git Package Repo (releases, mixins, packages)"]
+        GitRepo["Federated Sources (cpm-core-bases, TUF Catalog, Upstream ghcr.io)"]
         Lockfile["Pinned Lockfile (cpm.lock)"]
         HostCaps["HostCapabilities Snapshot (Kernel, GPU, CPU, Wayland, Portals)"]
     end
@@ -101,4 +101,4 @@ flowchart TD
 * [[architecture/multi-base-layer-graph|Multi-Base Layer Graph, Conflict Detection & cpm-build-v2 Spec]]
 * [[architecture/runtime-detachment-boundary|Runtime Detachment Boundary & ContainerRuntime Trait Spec]]
 * [[architecture/git-repo-and-generation-model|Git Package Repo Layout, Lockfile & Atomic Generation Model]]
-* [[adr/001-pure-core-and-swappable-runtime-adapters|ADR-001]] | [[adr/002-git-backed-declarative-repo-and-oci-packages|ADR-002]] | [[adr/003-multi-base-layer-mixing-and-cas-dedup|ADR-003]] | [[adr/004-flatpak-inspired-user-and-system-scopes|ADR-004]] | [[adr/005-host-requirements-and-portal-sandboxing|ADR-005]]
+* [[adr/001-pure-core-and-swappable-runtime-adapters|ADR-001]] | [[adr/002-git-backed-declarative-repo-and-oci-packages|ADR-002]] | [[adr/003-multi-base-layer-mixing-and-cas-dedup|ADR-003]] | [[adr/004-flatpak-inspired-user-and-system-scopes|ADR-004]] | [[adr/005-host-requirements-and-portal-sandboxing|ADR-005]] | [[adr/006-federated-multi-repo-governance-and-permission-diff-ci|ADR-006]]

@@ -64,6 +64,7 @@ Every experiment in `docs/experiments/` reports across five standardized axes:
 | **Suite D: Conflict & Trigger Torture** | Naive OCI stack vs. `cpm-core` static checker + trigger synthesizer | Overlapping FHS paths, `.wh.*` whiteouts, cross-mixin `.so` dependencies | Detection precision/recall, runtime `ldd` resolution success |
 | **Suite E: Multi-User System-vs-User Sharing** | Per-user rootless Podman ($U=3$ users) vs. `FlatpakStyleBwrapCrun` (`--system` `/var/lib/cpm` + `--user` override) (`[@flatpak2024installations; @bubblewrap2024docs; @crun2024docs]`) | $U=3$ local user accounts sharing 10 common packages + 2 per-user overrides | Total multi-user disk bytes, cross-user deduplication factor, unprivileged exec isolation |
 | **Suite F: Portal Sandbox & Host-Requirement Enforcement** | `Sandbox::HostDirectMount`, `Sandbox::ScopedCliBwrap`, `Sandbox::FlatpakPortalSandbox` (`[@flatpak2024sandbox; @xdgportal2024docs; @xdgdbusproxy2024docs]`) | Sandboxed GUI probe calling `org.freedesktop.portal.*` vs. arbitrary host D-Bus names; synthetic `HostCapabilities` missing `/dev/dri`, Wayland, or kernel floor | Unauthorized D-Bus call block rate (100%), portal `NotAllowed` entitlement check, post-exit `xdg-dbus-proxy` count (=0), pre-pull host-req rejection accuracy |
+| **Suite G: PR Permission-Diff & Cross-Source Migration** | `RepoGov::SingleMonorepo`, `RepoGov::CoreWithGitSubmodules`, `RepoGov::TieredFederatedIndex` (`[@tuf2024spec; @flathub2024governance]`) | Synthetic PR corpus (version-only bumps vs. hidden `$HOME`/D-Bus escalations); app incubated in upstream `ghcr.io` repo then migrated to curated catalog | Security-tier classification precision/recall (100% catch on `HIGH`), cross-repo mixin dedup retention, post-migration `volumes/<app_id>/` intactness (=100%) |
 
 ## Architectural Implications for `cpm` (Hypotheses Under Design)
 
@@ -83,8 +84,8 @@ Every experiment in `docs/experiments/` reports across five standardized axes:
 
 ## Conclusions
 
-* **From Literature (`[@harter2016slacker; @chen2022starlight; @larsson2023composefs; @podman2024storage; @podman2024containersconf; @walsh2021podmaninpodman; @flatpak2024installations; @flatpak2024sandbox; @xdgportal2024docs; @xdgdbusproxy2024docs; @bubblewrap2024docs; @crun2024docs]`):** Sound evaluation of container-based package managers must decouple registry transfer, single- and multi-user disk deduplication, runtime startup latency (`bubblewrap`/`crun` vs. Podman), host Podman namespace spam/prune immunity, portal sandbox mediation, host-requirement gating, and security invariants.
-* **For `cpm`:** Suites A–F establish the quantitative acceptance criteria for `cpm`'s thesis evaluation (`[A-RES-06-1]`–`[A-RES-06-3]`), recorded via `make new-exp SLUG=...` as experiments are executed.
+* **From Literature (`[@harter2016slacker; @chen2022starlight; @larsson2023composefs; @podman2024storage; @podman2024containersconf; @walsh2021podmaninpodman; @flatpak2024installations; @flatpak2024sandbox; @xdgportal2024docs; @xdgdbusproxy2024docs; @flathub2024governance; @tuf2024spec; @bubblewrap2024docs; @crun2024docs]`):** Sound evaluation of container-based package managers must decouple registry transfer, single- and multi-user disk deduplication, runtime startup latency (`bubblewrap`/`crun` vs. Podman), host Podman namespace spam/prune immunity, portal sandbox mediation, host-requirement gating, PR permission-diff governance, and security invariants.
+* **For `cpm`:** Suites A–G establish the quantitative acceptance criteria for `cpm`'s thesis evaluation (`[A-RES-06-1]`–`[A-RES-06-3]`), recorded via `make new-exp SLUG=...` as experiments are executed.
 
 ## Revision Log
 
@@ -93,3 +94,4 @@ Every experiment in `docs/experiments/` reports across five standardized axes:
 | 2026-12-06 | Defined thesis evaluation metrics, baseline suites A–D, and chaos/conflict torture methodology | Repo initialization |
 | 2026-12-06 | Added host Podman spam/prune assertions to Suite C and added Multi-User System-vs-User Sharing Suite E | [[adr/004-flatpak-inspired-user-and-system-scopes\|ADR-004]] |
 | 2026-12-06 | Added Portal Sandbox & Host-Requirement Enforcement Suite F | [[adr/005-host-requirements-and-portal-sandboxing\|ADR-005]] |
+| 2026-12-06 | Added PR Permission-Diff & Cross-Source Migration Suite G | [[adr/006-federated-multi-repo-governance-and-permission-diff-ci\|ADR-006]] |

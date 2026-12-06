@@ -27,7 +27,7 @@ aliases:
 | `RES-02` | [[research/02-multi-base-layer-composition-and-dedup\|Multi-Base Layer Composition, Content-Addressed Deduplication, and Conflict Semantics]] | `active` | 2026-12-06 |
 | `RES-03` | [[research/03-runtime-detachment-and-podman-isolation\|Runtime Detachment: Podman Namespace Spam, User vs. System Scopes, and Alternatives Beyond Podman]] | `active` | 2026-12-06 |
 | `RES-04` | [[research/04-host-integration-desktop-and-security\|Host Integration, Declarative Host Requirements, Portal Sandboxing, and SELinux Security]] | `active` | 2026-12-06 |
-| `RES-05` | [[research/05-reproducibility-caching-and-supply-chain\|Build Reproducibility, Canonical DAG Hashing, Binary Caches, and Supply-Chain Integrity]] | `active` | 2026-12-06 |
+| `RES-05` | [[research/05-reproducibility-caching-and-supply-chain\|Build Reproducibility, Binary Caches, Multi-Repo Governance, and Supply-Chain Integrity]] | `active` | 2026-12-06 |
 | `RES-06` | [[research/06-benchmarking-and-evaluation-methodology\|Benchmarking Methodology: Deduplication Matrices, Latency Harness, and Chaos Isolation Tests]] | `active` | 2026-12-06 |
 
 ## 2. Living Architecture Specifications (`docs/architecture/`)
@@ -48,6 +48,7 @@ aliases:
 | `ADR-003` | [[adr/003-multi-base-layer-mixing-and-cas-dedup\|Multi-Base Layer Mixing via DAG Resolution, Static Conflict Checking, and CAS Deduplication]] | `proposed` | 2026-12-06 |
 | `ADR-004` | [[adr/004-flatpak-inspired-user-and-system-scopes\|Flatpak-Inspired User/System Scopes, Zero-Spam Prune Immunity, and App-Bound Instant Spin-Up]] | `proposed` | 2026-12-06 |
 | `ADR-005` | [[adr/005-host-requirements-and-portal-sandboxing\|Declarative Host Requirements and Flatpak-Style Sandboxing Reusing XDG Desktop Portals]] | `proposed` | 2026-12-06 |
+| `ADR-006` | [[adr/006-federated-multi-repo-governance-and-permission-diff-ci\|Federated Multi-Repo Governance, Per-Release Signed Catalogs, Upstream Incubation, and PR Permission-Diff CI]] | `proposed` | 2026-12-06 |
 
 ## 4. Immutable Experiment Logs (`docs/experiments/`)
 
@@ -89,6 +90,8 @@ See [[experiments/README|Experiment Workflow Guide]] for instructions on recordi
 - [ ] **Active** ([[research/05-reproducibility-caching-and-supply-chain|RES-05]]): `[A-RES-05-1]` The length-prefixed `cpm-build-v2` canonical hashing scheme produces byte-identical `BuildHash` outputs across distinct host Linux distributions, CPU architectures (for a fixed `target_platform`), and filesystem iteration orders, while changing deterministically on any input, mixin order, or base digest mutation.
 - [ ] **Active** ([[research/05-reproducibility-caching-and-supply-chain|RES-05]]): `[A-RES-05-2]` Keying OCI binary cache tags by `cpm-build-v2` `BuildHash` and independently caching mixin layers enables >90% cache reuse across multi-package developer profiles when adding a new package that shares existing mixins.
 - [ ] **Active** ([[research/05-reproducibility-caching-and-supply-chain|RES-05]]): `[A-RES-05-3]` Enforcing `SOURCE_DATE_EPOCH` and sorted tar metadata (`buildah --timestamp`) produces reproducible OCI layer `diff_id` digests across independent rebuilds of deterministic package recipes.
+- [ ] **Active** ([[research/05-reproducibility-caching-and-supply-chain|RES-05]]): `[A-RES-05-4]` Separating `cpm-core-bases` (shared `releases/` and `mixins/`) from a TUF-signed machine-generated catalog over per-app/upstream Git+OCI repos achieves cross-repo mixin deduplication, zero superproject Git-submodule noise, and lossless `app_id`-preserving source migration (`cpm migrate`).
+- [ ] **Active** ([[research/05-reproducibility-caching-and-supply-chain|RES-05]]): `[A-RES-05-5]` Running an automated deterministic permission-diff analyzer (`LOW`/`MEDIUM`/`HIGH`) that decouples zero-permission-diff updates from human security-moderator gates eliminates routine update backlogs while blocking 100% of unreviewed sandbox weakenings.
 - [ ] **Active** ([[research/06-benchmarking-and-evaluation-methodology|RES-06]]): `[A-RES-06-1]` Measuring a 12-package combinatorial matrix (`{cli, gui}` $\times$ `{python, nodejs, rust}` $\times$ `{cuda, vulkan}`) with controlled layer payloads cleanly isolates the storage and network deduplication delta between linear single-base OCI, OCI Layer-List DAG, and `composefs` CAS.
 - [ ] **Active** ([[research/06-benchmarking-and-evaluation-methodology|RES-06]]): `[A-RES-06-2]` Automated `hyperfine` + `ausearch -m AVC` + `podman system prune -a` chaos scripts can deterministically verify both latency distributions (<5% run-to-run variance) and runtime detachment guarantees on Fedora/Bazzite.
 - [ ] **Active** ([[research/06-benchmarking-and-evaluation-methodology|RES-06]]): `[A-RES-06-3]` The Layer-Mixing Conflict Torture Suite catches 100% of injected file-collision, whiteout-shadowing, and missing-`ldconfig`-trigger failure modes before container execution.
