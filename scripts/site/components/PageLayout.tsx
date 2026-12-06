@@ -11,9 +11,11 @@ export function PageLayout(props: {
   prevPage?: PageEntry;
   nextPage?: PageEntry;
   cssHref: string;
+  katexCssHref: string;
   homeHref: string;
 }) {
-  const { page, navGroups, prevPage, nextPage, cssHref, homeHref } = props;
+  const { page, navGroups, prevPage, nextPage, cssHref, katexCssHref, homeHref } =
+    props;
   const fm = page.frontmatter;
 
   return (
@@ -33,10 +35,7 @@ export function PageLayout(props: {
           href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap"
         />
         <link rel="stylesheet" href={cssHref} />
-        <link
-          rel="stylesheet"
-          href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
-        />
+        <link rel="stylesheet" href={katexCssHref} />
       </head>
       <body class="bg-base-100 text-base-content antialiased min-h-screen font-sans">
         <div class="drawer lg:drawer-open">
@@ -79,7 +78,7 @@ export function PageLayout(props: {
             type="module"
             dangerouslySetInnerHTML={{
               __html: `
-import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs';
 const isDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
 mermaid.initialize({ startOnLoad: true, theme: isDark ? 'dark' : 'default' });
 `,

@@ -218,6 +218,9 @@ details[open] > summary .sidebar-chevron {
 
   const result = await postcss([
     tailwindcss({
+      // Ordering invariant: build_site.ts writes all dist/**/*.html pages before
+      // calling compileTailwindCss(); scripts/site/**/*.ts is also scanned so
+      // utility classes emitted in markdown.ts template strings are included.
       content: [
         path.join(repoRoot, "scripts/site/**/*.ts"),
         path.join(repoRoot, "scripts/site/**/*.tsx"),

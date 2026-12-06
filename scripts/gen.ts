@@ -11,6 +11,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import * as process from "node:process";
+import { extractFrontmatterField } from "./site/frontmatter.js";
 
 const REPO_ROOT = path.resolve(import.meta.dirname, "..");
 const DOCS_ROOT = path.join(REPO_ROOT, "docs");
@@ -100,14 +101,6 @@ function renderTemplate(
   return result;
 }
 
-function extractFrontmatterField(content: string, key: string): string {
-  const fmMatch = content.match(/^---\r?\n([\s\S]*?)\r?\n---/);
-  if (!fmMatch) return "";
-  const regex = new RegExp(`^${key}:\\s*(.+)$`, "m");
-  const match = fmMatch[1].match(regex);
-  return match ? match[1].trim().replace(/^["']|["']$/g, "") : "";
-}
-
 function createNewAdr(rawSlug: string): void {
   const slug = sanitizeSlug(rawSlug);
   if (!slug) {
@@ -121,7 +114,7 @@ function createNewAdr(rawSlug: string): void {
   const existing = fs
     .readdirSync(adrDir)
     .filter((f) => /^\d{3}-.*\.md$/.test(f))
-    .sort();
+    .sort((a, b) => a.localeCompare(b));
 
   const nextNum = String(existing.length + 1).padStart(3, "0");
   const id = `ADR-${nextNum}`;
@@ -189,7 +182,7 @@ function scanDirectorySummaries(subDir: string): DocSummary[] {
   const files = fs
     .readdirSync(dir)
     .filter((f) => f.endsWith(".md") && f !== "README.md")
-    .sort();
+    .sort((a, b) => a.localeCompare(b));
 
   return files.map((file) => {
     const full = path.join(dir, file);
@@ -225,7 +218,7 @@ function collectAssumptions(): AssumptionEntry[] {
     const files = fs
       .readdirSync(dir)
       .filter((f) => f.endsWith(".md") && f !== "README.md")
-      .sort();
+      .sort((a, b) => a.localeCompare(b));
 
     for (const file of files) {
       const full = path.join(dir, file);

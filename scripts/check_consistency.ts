@@ -16,20 +16,13 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import * as process from "node:process";
+import {
+  parseYamlFrontmatter,
+  type RawFrontmatter,
+} from "./site/frontmatter.js";
 
 const REPO_ROOT = path.resolve(import.meta.dirname, "..");
 const DOCS_ROOT = path.join(REPO_ROOT, "docs");
-
-interface Frontmatter {
-  id?: string;
-  title?: string;
-  type?: string;
-  status?: string;
-  date?: string;
-  tags?: string[] | string;
-  aliases?: string[] | string;
-  [key: string]: unknown;
-}
 
 interface MarkdownDoc {
   absPath: string;
@@ -40,7 +33,7 @@ interface MarkdownDoc {
   basenameNoExt: string;
   rawContent: string;
   bodyContent: string;
-  frontmatter: Frontmatter | null;
+  frontmatter: RawFrontmatter | null;
   frontmatterErrors: string[];
   headings: Set<string>;
   rawHeadings: string[];
@@ -85,80 +78,6 @@ function stripCodeBlocks(content: string): string {
   return withoutFenced.replace(/`[^`\n]+`/g, "");
 }
 
-function parseYamlFrontmatter(raw: string): {
-  frontmatter: Frontmatter | null;
-  body: string;
-  errors: string[];
-} {
-  const errors: string[] = [];
-  if (!raw.startsWith("---\n") && !raw.startsWith("---\r\n")) {
-    return {
-      frontmatter: null,
-      body: raw,
-      errors: ["Missing opening YAML frontmatter delimiter '---' on line 1"],
-    };
-  }
-
-  const endMatch = raw.match(/\r?\n---\r?\n/);
-  if (!endMatch || endMatch.index === undefined) {
-    return {
-      frontmatter: null,
-      body: raw,
-      errors: ["Missing closing YAML frontmatter delimiter '---'"],
-    };
-  }
-
-  const yamlText = raw.slice(4, endMatch.index);
-  const body = raw.slice(endMatch.index + endMatch[0].length);
-  const fm: Frontmatter = {};
-  const lines = yamlText.split(/\r?\n/);
-
-  let currentListKey: string | null = null;
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
-    if (!line.trim() || line.trim().startsWith("#")) {
-      continue;
-    }
-
-    const listItemMatch = line.match(/^\s+-\s+(.*)$/);
-    if (listItemMatch && currentListKey) {
-      const val = listItemMatch[1].trim().replace(/^["']|["']$/g, "");
-      const existing = fm[currentListKey];
-      if (Array.isArray(existing)) {
-        existing.push(val);
-      } else {
-        fm[currentListKey] = [val];
-      }
-      continue;
-    }
-
-    const kvMatch = line.match(/^([A-Za-z0-9_-]+):\s*(.*)$/);
-    if (!kvMatch) {
-      errors.push(`Invalid YAML frontmatter syntax at line ${i + 2}: '${line}'`);
-      continue;
-    }
-
-    const key = kvMatch[1];
-    const rawVal = kvMatch[2].trim();
-
-    if (rawVal === "") {
-      fm[key] = [];
-      currentListKey = key;
-    } else if (rawVal.startsWith("[") && rawVal.endsWith("]")) {
-      currentListKey = null;
-      const inner = rawVal.slice(1, -1).trim();
-      fm[key] = inner
-        ? inner.split(",").map((s) => s.trim().replace(/^["']|["']$/g, ""))
-        : [];
-    } else {
-      currentListKey = null;
-      fm[key] = rawVal.replace(/^["']|["']$/g, "");
-    }
-  }
-
-  return { frontmatter: fm, body, errors };
-}
-
 function collectMarkdownFiles(dir: string): string[] {
   const results: string[] = [];
   if (!fs.existsSync(dir)) return results;
@@ -184,7 +103,7 @@ function collectMarkdownFiles(dir: string): string[] {
       results.push(fullPath);
     }
   }
-  return results.sort();
+  return results.sort((a, b) => a.localeCompare(b));
 }
 
 function extractHeadings(markdownBody: string): {
@@ -385,6 +304,8 @@ function main(): void {
         }
       }
 
+      // Skip blockquote/alert lines (starting with '>') intentionally so
+      // documentation callouts explaining `#assumption` syntax are not treated as items.
       const assumptionLines = doc.bodyContent
         .split(/\r?\n/)
         .filter((l) => l.includes("#assumption") && !l.trim().startsWith(">"));
@@ -447,7 +368,7 @@ function main(): void {
         path.basename(d.vaultRelPath) !== "README.md"
     )
     .map((d) => path.basename(d.vaultRelPath))
-    .sort();
+    .sort((a, b) => a.localeCompare(b));
 
   const adrPattern = /^(\d{3})-[a-z0-9-]+\.md$/;
   for (let i = 0; i < adrFiles.length; i++) {
@@ -474,7 +395,7 @@ function main(): void {
         path.basename(d.vaultRelPath) !== "README.md"
     )
     .map((d) => path.basename(d.vaultRelPath))
-    .sort();
+    .sort((a, b) => a.localeCompare(b));
 
   const expPattern = /^(\d{4}-\d{2}-\d{2})-[a-z0-9-]+\.md$/;
   for (const file of expFiles) {
@@ -503,7 +424,7 @@ function main(): void {
         path.basename(d.vaultRelPath) !== "README.md"
     )
     .map((d) => path.basename(d.vaultRelPath))
-    .sort();
+    .sort((a, b) => a.localeCompare(b));
 
   const researchPattern = /^(\d{2})-[a-z0-9-]+\.md$/;
   for (let i = 0; i < researchFiles.length; i++) {

@@ -42,7 +42,7 @@ function collectMarkdownFiles(dir: string): string[] {
       results.push(full);
     }
   }
-  return results.sort();
+  return results.sort((a, b) => a.localeCompare(b));
 }
 
 function estimateReadingMinutes(rawBody: string): number {

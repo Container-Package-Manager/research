@@ -66,6 +66,10 @@ async function main(): Promise<void> {
       page.outRelHtmlPath,
       "assets/style.css"
     );
+    const katexCssHref = computeRelativeHref(
+      page.outRelHtmlPath,
+      "assets/katex/katex.min.css"
+    );
     const homeHref = computeRelativeHref(page.outRelHtmlPath, "index.html");
 
     const vnode = PageLayout({
@@ -74,6 +78,7 @@ async function main(): Promise<void> {
       prevPage,
       nextPage,
       cssHref,
+      katexCssHref,
       homeHref,
     });
     const fullHtml = "<!DOCTYPE html>\n" + render(vnode);
@@ -100,7 +105,19 @@ async function main(): Promise<void> {
     );
   }
 
-  // 5. Compile Tailwind CSS stylesheet and write .nojekyll
+  // 5. Self-host KaTeX CSS & fonts, compile Tailwind CSS stylesheet, and write .nojekyll
+  const katexDistDir = path.join(REPO_ROOT, "node_modules", "katex", "dist");
+  const katexOutDir = path.join(DIST_ROOT, "assets", "katex");
+  const katexCssSrc = path.join(katexDistDir, "katex.min.css");
+  if (fs.existsSync(katexCssSrc)) {
+    fs.mkdirSync(katexOutDir, { recursive: true });
+    fs.copyFileSync(katexCssSrc, path.join(katexOutDir, "katex.min.css"));
+    copyDirRecursive(
+      path.join(katexDistDir, "fonts"),
+      path.join(katexOutDir, "fonts")
+    );
+  }
+
   const css = await compileTailwindCss(REPO_ROOT, DIST_ROOT);
   const assetsDir = path.join(DIST_ROOT, "assets");
   fs.mkdirSync(assetsDir, { recursive: true });
