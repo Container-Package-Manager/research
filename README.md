@@ -24,7 +24,8 @@ Welcome to the documentation, literature research, and architectural specificati
 > **Core Research Questions & Relationship to Prior `ctpm` Prototype:**
 > * **Git-Backed Declarative Repository & OCI Packages:** Package recipes (`pkg.toml` + `Containerfile`), reusable runtime mixins, and host release manifests live in a Git repository pinned in `cpm.lock`, yielding atomic generation rollbacks on immutable and traditional Linux desktops (Fedora Atomic / Bazzite, SELinux enforcing).
 > * **Multi-Base Layer Mixing & Content-Addressed Deduplication:** Extending beyond the prior single-base prototype (`ctpm`), `cpm` investigates composing orthogonal runtime layers (`cli + python3.12 + cuda12.6 + qt6`) as a DAG via OCI layer lists, mount-time `overlayfs`, `composefs` file-level CAS [@larsson2023composefs], and `zstd:chunked` partial pulls [@podman2024storage]—paired with static file/whiteout conflict checking and deterministic cache trigger synthesis (`ldconfig`, `fc-cache`).
-> * **Runtime Detachment from Ambient Host Podman:** Evaluates **Podman-in-Podman** [@walsh2021podmaninpodman] vs. **Top-Level Host Podman** vs. **Detached Podman Paths (`CONTAINERS_STORAGE_CONF`, private `graphroot`/`runroot`)** vs. **Vendored Podman Binaries** vs. **Direct `crun` Execution** [@oci2023runtimespec] so `cpm` packages survive host `podman system prune -a`, host config drift, and OS upgrades.
+> * **Runtime Detachment, Zero Podman Spam & Prune Immunity:** Evaluates **Podman-in-Podman** [@walsh2021podmaninpodman] vs. **Detached Podman Paths (`CONTAINERS_CONF` `static_dir`/`volume_path` + `CONTAINERS_STORAGE_CONF` `graphroot`/`runroot`)** [@podman2024containersconf; @podman2024storage] vs. **Vendored Podman** vs. **Direct `bubblewrap` / `crun` (`libcrun`)** [@bubblewrap2024docs; @crun2024docs; @oci2023runtimespec] so `cpm` never pollutes `podman ps`/`images`/`volume ls` and survives `podman system prune -a --volumes`.
+> * **Flatpak-Inspired User vs. System Scopes & App-Bound Instant Spin-Up:** Decouples `--system` (`/var/lib/cpm`) and `--user` (`~/.local/share/cpm`) scopes from runtime privilege [@flatpak2024installations] and targets direct `bubblewrap`/`crun` launch over pre-materialized `composefs` bundles so apps **shut down immediately on exit** (zero idle containers) while **spinning up near-instantly from off**.
 >
 > * Start exploring from [[INDEX|docs/INDEX.md (Master Knowledge Base Index)]] or the [[GLOSSARY|docs/GLOSSARY.md (Plain-English Terminology Glossary)]].
 
@@ -45,10 +46,10 @@ Welcome to the documentation, literature research, and architectural specificati
 | :--- | :--- | :--- | :--- |
 | **Package Repo & Format** | Linear single-tier `pkg.toml` + `ctpm.lock` (`ctpm`) | Git-backed `releases/` + `mixins/` + `packages/` DAG with atomic `~/.local/share/cpm/generations/` | [[research/01-declarative-git-package-management]], [[architecture/git-repo-and-generation-model]] |
 | **Multi-Base Mixing & Dedup** | Single `FROM` parent (`Tier::Cli \| Gui \| Compute`) | `OciLayerListDag` vs. `MountTimeMultiLowerOverlay` vs. `ComposefsCas` + `zstd:chunked` + static conflict checker | [[research/02-multi-base-layer-composition-and-dedup]], [[architecture/multi-base-layer-graph]] |
-| **Runtime Detachment** | Host `podman` + shared `~/.local/share/containers/storage` | `DetachedPathPodman` vs. `VendoredDetachedPodman` vs. `PodmanInPodman` vs. `DirectOciEngine` (`crun`) | [[research/03-runtime-detachment-and-podman-isolation]], [[architecture/runtime-detachment-boundary]] |
-| **Desktop & Host Integration** | Ephemeral shim (`ctpm-shim`) + default Quadlet | Ephemeral `cpm-shim` vs. read-only warm sidecar `exec` vs. detached Quadlets; Wayland/PipeWire/GPU + SELinux | [[research/04-host-integration-desktop-and-security]] |
+| **Runtime Detachment & Scopes** | Host `podman` + shared `~/.local/share/containers/storage` | `DetachedPathPodman` (`static_dir`/`volume_path`/`graphroot`) vs. `VendoredDetachedPodman` vs. `PodmanInPodman` vs. `DirectOciEngine` (`crun`) vs. `FlatpakStyleBwrapCrun` (`--system`/`--user`) | [[research/03-runtime-detachment-and-podman-isolation]], [[architecture/runtime-detachment-boundary]], [[adr/004-flatpak-inspired-user-and-system-scopes\|ADR-004]] |
+| **Desktop & App-Bound Lifecycle** | Ephemeral Podman shim (`ctpm-shim`) + default Quadlet | `DirectStatelessBwrapCrun` (app-bound teardown + instant cold spin-up) vs. `WarmSidecarExec` vs. detached Quadlets; `--user` > `--system` `$PATH`; SELinux | [[research/04-host-integration-desktop-and-security]] |
 | **Reproducibility & Supply Chain** | `ctpm-build-v1` single-base SHA-256 hash | `cpm-build-v2` multi-base DAG hash + `SOURCE_DATE_EPOCH` + Sigstore/cosign + `fs-verity` | [[research/05-reproducibility-caching-and-supply-chain]] |
-| **Verification & Benchmarks** | Unit/proptest + basic CLI e2e | 12-package $\text{DR}_{\text{multi}}$ matrix, $B_{\text{pull}}$, `hyperfine` latency, `podman prune` chaos, AVC=0, conflict torture | [[research/06-benchmarking-and-evaluation-methodology]], [[experiments/README]] |
+| **Verification & Benchmarks** | Unit/proptest + basic CLI e2e | Suites A–E: $\text{DR}_{\text{multi}}$, $B_{\text{pull}}$, $T_{\text{off}\rightarrow\text{exec}}$ + 0 idle procs, 0 Podman spam + prune chaos, multi-user `--system`/`--user` | [[research/06-benchmarking-and-evaluation-methodology]], [[experiments/README]] |
 
 ---
 
@@ -80,8 +81,8 @@ Welcome to the documentation, literature research, and architectural specificati
 | :--- | :--- | :--- |
 | `RES-01` | [[research/01-declarative-git-package-management\|Git-Backed Declarative Package Management and OCI Container Packages]] | `active` |
 | `RES-02` | [[research/02-multi-base-layer-composition-and-dedup\|Multi-Base Layer Composition, Content-Addressed Deduplication, and Conflict Semantics]] | `active` |
-| `RES-03` | [[research/03-runtime-detachment-and-podman-isolation\|Runtime Detachment: Podman-in-Podman vs. Top-Level Host Podman vs. Isolated Podman Paths and Binaries]] | `active` |
-| `RES-04` | [[research/04-host-integration-desktop-and-security\|Host Integration, Desktop Passthrough, Shims, Quadlets, and SELinux Security]] | `active` |
+| `RES-03` | [[research/03-runtime-detachment-and-podman-isolation\|Runtime Detachment: Podman Namespace Spam, User vs. System Scopes, and Alternatives Beyond Podman]] | `active` |
+| `RES-04` | [[research/04-host-integration-desktop-and-security\|Host Integration, App-Bound Lifecycle, User/System Scopes, and SELinux Security]] | `active` |
 | `RES-05` | [[research/05-reproducibility-caching-and-supply-chain\|Build Reproducibility, Canonical DAG Hashing, Binary Caches, and Supply-Chain Integrity]] | `active` |
 | `RES-06` | [[research/06-benchmarking-and-evaluation-methodology\|Benchmarking Methodology: Deduplication Matrices, Latency Harness, and Chaos Isolation Tests]] | `active` |
 
@@ -89,10 +90,10 @@ Welcome to the documentation, literature research, and architectural specificati
 
 | ID | Specification | Status |
 | :--- | :--- | :--- |
-| `ARCH-GIT-REPO` | [[architecture/git-repo-and-generation-model\|Git Package Repository Layout, Declarative Manifests, and Atomic Generation Model]] | `active` |
+| `ARCH-GIT-REPO` | [[architecture/git-repo-and-generation-model\|Git Package Repository Layout, Declarative Manifests, and Dual-Scope Generation Model]] | `active` |
 | `ARCH-MULTI-BASE` | [[architecture/multi-base-layer-graph\|Multi-Base Layer Graph, Conflict Detection, and cpm-build-v2 Specification]] | `active` |
 | `ARCH-OVERVIEW` | [[architecture/overview-and-dataflow\|cpm End-to-End Architecture and Dataflow]] | `active` |
-| `ARCH-RUNTIME-DETACH` | [[architecture/runtime-detachment-boundary\|Runtime Detachment Boundary and ContainerRuntime Trait Specification]] | `active` |
+| `ARCH-RUNTIME-DETACH` | [[architecture/runtime-detachment-boundary\|Runtime Detachment Boundary, User/System Scopes, and App-Bound Execution]] | `active` |
 
 ### Architecture Decision Records (`docs/adr/`)
 
@@ -101,6 +102,7 @@ Welcome to the documentation, literature research, and architectural specificati
 | `ADR-001` | [[adr/001-pure-core-and-swappable-runtime-adapters\|Pure Core Domain Engine and Swappable Runtime / Composition Adapters]] | `accepted` | 2026-12-06 |
 | `ADR-002` | [[adr/002-git-backed-declarative-repo-and-oci-packages\|Git-Backed Declarative Package Repository and Digest-Pinned OCI Packages]] | `accepted` | 2026-12-06 |
 | `ADR-003` | [[adr/003-multi-base-layer-mixing-and-cas-dedup\|Multi-Base Layer Mixing via DAG Resolution, Static Conflict Checking, and CAS Deduplication]] | `proposed` | 2026-12-06 |
+| `ADR-004` | [[adr/004-flatpak-inspired-user-and-system-scopes\|Flatpak-Inspired User/System Scopes, Zero-Spam Prune Immunity, and App-Bound Instant Spin-Up]] | `proposed` | 2026-12-06 |
 
 ### Recent Experiments (`docs/experiments/`)
 

@@ -30,7 +30,7 @@ export function PageLayout(props: {
         />
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap"
         />
         <link rel="stylesheet" href={cssHref} />
         <link
@@ -46,7 +46,7 @@ export function PageLayout(props: {
             <Header currentPage={page} homeHref={homeHref} />
 
             <div class="flex-1 flex w-full">
-              <main class="flex-1 min-w-0 w-full px-5 sm:px-8 lg:px-12 py-8 lg:py-10">
+              <main class="flex-1 min-w-0 w-full px-6 sm:px-10 lg:px-16 py-10 lg:py-14">
                 <div class="max-w-[74rem] mx-auto w-full">
                   <ArticleHeader page={page} />
 

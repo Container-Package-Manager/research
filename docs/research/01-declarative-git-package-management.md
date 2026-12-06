@@ -34,7 +34,7 @@ Traditional Linux package managers (`dnf`, `apt`, `pacman`) mutate a single shar
 ### Immutable Filesystems & Desktop Container Workflows (`OSTree`, `Flatpak`, `Distrobox`)
 
 * **Binary Tree Versioning (`[@walters2023ostree]`):** OSTree acts as "git for operating system binaries," managing immutable filesystem trees via content-addressed object stores and hardlinks, enabling atomic upgrades and rollbacks.
-* **Application Sandboxing (`[@larsson2018flatpak]`):** Flatpak separates applications from shared runtimes backed by OSTree deduplication and `bubblewrap` sandboxing, integrating with desktop environments (such as Wayland) through portals. Yet Flatpak is heavily GUI-centric and requires bespoke runtime SDKs rather than arbitrary `Containerfile` toolchains or CLI/service binaries.
+* **Application Sandboxing (`[@larsson2018flatpak; @flatpak2024installations]`):** Flatpak separates applications from shared runtimes backed by OSTree deduplication and `bubblewrap` sandboxing, integrating with desktop environments (such as Wayland) through portals, and supports both system-wide (`$prefix/var/lib/flatpak/`) and per-user (`$HOME/.local/share/flatpak/`, `--user`) installations [@flatpak2024installations]. Yet Flatpak is heavily GUI-centric and requires bespoke runtime SDKs rather than arbitrary `Containerfile` toolchains or CLI/service binaries.
 * **Mutable Pet Containers (`[@distrobox2024docs]`):** Distrobox wraps Podman/Docker to integrate distro containers with the host `$HOME`, `$PWD`, and `.desktop` launchers. While ergonomic on immutable desktops, Distrobox containers are imperative and mutable (`apt`/`dnf` inside a long-lived container), lacking Git-pinned recipes, lockfiles, deterministic build hashes, or multi-base layer deduplication.
 
 ### Audit of the Prior `ctpm` Prototype Design
@@ -87,3 +87,4 @@ To evaluate `cpm`'s Git-backed OCI package model rigorously, competing alternati
 | Date | Change | Trigger |
 | :--- | :--- | :--- |
 | 2026-12-06 | Initialized chapter surveying Nix/Guix/OSTree/Flatpak/Distrobox and auditing `ctpm` baseline | Repo initialization & [[adr/002-git-backed-declarative-repo-and-oci-packages\|ADR-002]] |
+| 2026-12-06 | Added Flatpak system-wide vs. per-user installation scope context | [[adr/004-flatpak-inspired-user-and-system-scopes\|ADR-004]] |

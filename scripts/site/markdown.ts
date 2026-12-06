@@ -236,9 +236,9 @@ function transformAlertsAndAssumptions(
       const style = ALERT_STYLES[kind] ?? ALERT_STYLES.NOTE;
       const renderedInner = inlineParser.parse(alertBody.join("\n")) as string;
       out.push(
-        `<div role="note" class="my-6 rounded-xl border ${style.borderClass} border-l-4 ${style.bgClass} px-5 py-4">`,
+        `<div role="note" class="my-7 rounded-xl border ${style.borderClass} border-l-4 ${style.bgClass} px-5 py-4 font-sans">`,
         `<div class="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider ${style.titleClass} mb-1.5"><svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${style.iconPath}"/></svg><span>${style.label}</span></div>`,
-        `<div class="text-[0.96rem] leading-relaxed [&>p]:my-1.5 [&>p:first-child]:mt-0 [&>p:last-child]:mb-0 [&>ul]:my-2">${renderedInner}</div>`,
+        `<div class="text-[0.95rem] leading-relaxed [&>p]:my-1.5 [&>p:first-child]:mt-0 [&>p:last-child]:mb-0 [&>ul]:my-2">${renderedInner}</div>`,
         `</div>`
       );
       continue;
@@ -311,7 +311,7 @@ export function renderPageMarkdown(
       }
       bodyHtml += `<tr>${rowHtml}</tr>`;
     }
-    return `<div class="my-7 overflow-x-auto rounded-xl border border-base-300 shadow-sm"><table class="table w-full"><thead><tr>${headerHtml}</tr></thead><tbody>${bodyHtml}</tbody></table></div>\n`;
+    return `<div class="my-8 overflow-x-auto"><table class="table w-full"><thead><tr>${headerHtml}</tr></thead><tbody>${bodyHtml}</tbody></table></div>\n`;
   };
 
   renderer.code = ({ text, lang }) => {

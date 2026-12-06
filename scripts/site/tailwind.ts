@@ -40,7 +40,7 @@ details[open] > summary .sidebar-chevron {
   transform: rotate(180deg);
 }
 
-/* Bind @tailwindcss/typography (.prose) directly to DaisyUI's high-contrast theme variables */
+/* Scholarly research-paper prose styling bound to DaisyUI theme variables */
 .prose {
   --tw-prose-body: oklch(var(--bc));
   --tw-prose-headings: oklch(var(--bc));
@@ -59,13 +59,15 @@ details[open] > summary .sidebar-chevron {
   --tw-prose-th-borders: oklch(var(--b3));
   --tw-prose-td-borders: oklch(var(--b3));
   color: oklch(var(--bc));
-  font-size: 1.03rem;
-  line-height: 1.78;
+  font-family: "Source Serif 4", Georgia, Cambria, "Times New Roman", serif;
+  font-size: 1.125rem;
+  line-height: 1.82;
+  font-optical-sizing: auto;
 }
 
-/* Smart Measure: comfortable 74ch reading column for prose text, while tables & diagrams use full container width */
+/* Comfortable 68ch paper reading column for prose text; tables & diagrams expand up to 74rem */
 .prose > :where(p, ul, ol, blockquote, h1, h2, h3, h4, hr, [role="note"]) {
-  max-width: 74ch;
+  max-width: 68ch;
 }
 
 .prose :where(p, li, td, th, strong, h1, h2, h3, h4) {
@@ -73,37 +75,59 @@ details[open] > summary .sidebar-chevron {
 }
 
 .prose :where(p) {
-  margin-top: 1.1em;
-  margin-bottom: 1.1em;
+  margin-top: 1.2em;
+  margin-bottom: 1.2em;
+  text-wrap: pretty;
+}
+
+.prose :where(ul, ol) {
+  padding-left: 1.55em;
+  margin-top: 1.05em;
+  margin-bottom: 1.25em;
 }
 
 .prose :where(li) {
-  margin-top: 0.35em;
-  margin-bottom: 0.35em;
+  margin-top: 0.5em;
+  margin-bottom: 0.5em;
+}
+
+.prose :where(li > p) {
+  margin-top: 0.45em;
+  margin-bottom: 0.45em;
+}
+
+.prose :where(h1, h2, h3, h4) {
+  font-family: "Source Serif 4", Georgia, Cambria, "Times New Roman", serif;
+  text-wrap: balance;
 }
 
 .prose :where(h1) {
-  font-weight: 800;
-  letter-spacing: -0.025em;
-  line-height: 1.2;
+  font-size: 2.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.18;
   margin-top: 0;
-  margin-bottom: 1.25rem;
+  margin-bottom: 1.4rem;
 }
 
 .prose :where(h2) {
+  font-size: 1.55rem;
   font-weight: 700;
   letter-spacing: -0.015em;
-  margin-top: 2.5rem;
-  margin-bottom: 1rem;
+  line-height: 1.28;
+  margin-top: 3rem;
+  margin-bottom: 1.05rem;
   padding-bottom: 0.45rem;
   border-bottom: 1px solid oklch(var(--b3));
 }
 
 .prose :where(h3) {
+  font-size: 1.22rem;
   font-weight: 600;
   letter-spacing: -0.01em;
-  margin-top: 1.9rem;
-  margin-bottom: 0.7rem;
+  line-height: 1.35;
+  margin-top: 2.1rem;
+  margin-bottom: 0.75rem;
 }
 
 .prose :where(a):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
@@ -120,12 +144,13 @@ details[open] > summary .sidebar-chevron {
 }
 
 .prose :where(code):not(:where([class~="not-prose"], [class~="not-prose"] *, pre *)) {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   background-color: oklch(var(--b2));
   color: oklch(var(--bc));
   border: 1px solid oklch(var(--b3));
-  border-radius: 0.375rem;
-  padding: 0.1rem 0.36rem;
-  font-size: 0.85em;
+  border-radius: 0.35rem;
+  padding: 0.1rem 0.34rem;
+  font-size: 0.81em;
   font-weight: 500;
 }
 
@@ -144,28 +169,33 @@ details[open] > summary .sidebar-chevron {
   color: oklch(var(--p));
 }
 
+/* Academic booktabs-inspired tables in crisp sans-serif */
 .prose :where(table) {
-  font-size: 0.91rem;
+  font-family: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-size: 0.885rem;
   line-height: 1.55;
   margin: 0;
   width: 100%;
+  border-collapse: collapse;
+  border-top: 2px solid oklch(var(--bc) / 0.25);
+  border-bottom: 2px solid oklch(var(--bc) / 0.25);
 }
 
 .prose :where(thead th) {
   background-color: oklch(var(--b2));
   color: oklch(var(--bc));
-  padding: 0.7rem 0.9rem;
+  padding: 0.75rem 0.95rem;
   font-weight: 600;
-  font-size: 0.84rem;
-  letter-spacing: 0.01em;
-  border-bottom: 1px solid oklch(var(--b3));
+  font-size: 0.82rem;
+  letter-spacing: 0.015em;
+  border-bottom: 1.5px solid oklch(var(--bc) / 0.2);
 }
 
 .prose :where(tbody td) {
   color: oklch(var(--bc));
-  padding: 0.7rem 0.9rem;
+  padding: 0.75rem 0.95rem;
   vertical-align: top;
-  border-bottom: 1px solid oklch(var(--b3) / 0.7);
+  border-bottom: 1px solid oklch(var(--b3) / 0.85);
 }
 
 .prose :where(tbody td a) {
@@ -178,7 +208,7 @@ details[open] > summary .sidebar-chevron {
 }
 
 .prose :where(tbody tr:nth-child(even)) {
-  background-color: oklch(var(--b2) / 0.45);
+  background-color: oklch(var(--b2) / 0.35);
 }
 
 .prose :where(tbody tr:hover) {
@@ -203,6 +233,13 @@ details[open] > summary .sidebar-chevron {
               "-apple-system",
               "sans-serif",
             ],
+            serif: [
+              '"Source Serif 4"',
+              "Georgia",
+              "Cambria",
+              '"Times New Roman"',
+              "serif",
+            ],
             mono: [
               "JetBrains Mono",
               "ui-monospace",
@@ -219,18 +256,18 @@ details[open] > summary .sidebar-chevron {
           {
             light: {
               ...daisyThemes["light"],
-              primary: "#2563eb",
+              primary: "#1e40af",
               "primary-content": "#ffffff",
-              secondary: "#0891b2",
+              secondary: "#0e7490",
               "secondary-content": "#ffffff",
-              "base-100": "#ffffff",
-              "base-200": "#f8fafc",
-              "base-300": "#e2e8f0",
-              "base-content": "#0f172a",
-              info: "#0284c7",
-              success: "#16a34a",
-              warning: "#d97706",
-              error: "#dc2626",
+              "base-100": "#fcfcfa",
+              "base-200": "#f5f4ef",
+              "base-300": "#e5e2d9",
+              "base-content": "#1c1917",
+              info: "#0369a1",
+              success: "#15803d",
+              warning: "#b45309",
+              error: "#b91c1c",
             },
             dark: {
               ...daisyThemes["dark"],
@@ -238,10 +275,10 @@ details[open] > summary .sidebar-chevron {
               "primary-content": "#08101d",
               secondary: "#22d3ee",
               "secondary-content": "#082f49",
-              "base-100": "#0b1120",
-              "base-200": "#111827",
-              "base-300": "#1e293b",
-              "base-content": "#e2e8f0",
+              "base-100": "#0d1117",
+              "base-200": "#131922",
+              "base-300": "#242c38",
+              "base-content": "#e2e5ea",
               info: "#38bdf8",
               success: "#4ade80",
               warning: "#fbbf24",

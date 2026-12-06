@@ -40,15 +40,19 @@ aliases:
 | `[@lamb2022reproducible]` | Reproducible Builds: Increasing the Integrity of Software Supply Chains | IEEE Software 39(2) (2022) | `10.1109/MS.2021.3073045` (arXiv:2104.06020) | `lamb2022reproducible.pdf` | `lamb2022reproducible.html` | arXiv Open Copy |
 | `[@sigstore2024docs]` | Sigstore Overview: Keyless Signing with Cosign, Fulcio, and Rekor | OpenSSF / Sigstore Docs (2024) | https://docs.sigstore.dev/ | `sigstore2024docs.pdf` | `sigstore2024docs.html` | Apache-2.0 / Public Docs |
 | `[@distrobox2024docs]` | Distrobox: Host-Integrated Linux Containers on Immutable Systems | GitHub Docs (2024) | https://github.com/89luca89/distrobox | `distrobox2024docs.pdf` | `distrobox2024docs.html` | GPL-3.0 / Public Docs |
+| `[@flatpak2024installations]` | Using Flatpak & `flatpak-installation(5)`: System-Wide vs. Per-User Installations | Flatpak Docs (2024) | https://docs.flatpak.org/en/latest/using-flatpak.html | `flatpak2024installations.pdf` | `flatpak2024installations.html` | LGPL-2.1+ / Public Docs |
+| `[@bubblewrap2024docs]` | Bubblewrap: Unprivileged Sandboxing via Linux User Namespaces | GitHub Docs (`containers/bubblewrap`) (2024) | https://github.com/containers/bubblewrap | `bubblewrap2024docs.pdf` | `bubblewrap2024docs.html` | LGPL-2.0+ / Public Docs |
+| `[@crun2024docs]` | `crun`: Fast, Low-Memory C OCI Container Runtime and Embeddable Library | GitHub Docs (`containers/crun`) (2024) | https://github.com/containers/crun | `crun2024docs.pdf` | `crun2024docs.html` | GPL-2.0+ / LGPL-2.1+ / Public Docs |
+| `[@podman2024containersconf]` | `containers.conf(5)`: `CONTAINERS_CONF`, `static_dir`, `volume_path`, and Engine Overrides | `containers/common` Docs (2024) | https://github.com/containers/common/blob/main/docs/containers.conf.5.md | `podman2024containersconf.pdf` | `podman2024containersconf.html` | Apache-2.0 / Public Docs |
 
 ## Chapter-to-Citation Cross-Reference
 
-* [[research/01-declarative-git-package-management]]: `[@dolstra2004nix]`, `[@courtes2013guix]`, `[@walters2023ostree]`, `[@larsson2018flatpak]`, `[@distrobox2024docs]`, `[@oci2023imagespec]`
+* [[research/01-declarative-git-package-management]]: `[@dolstra2004nix]`, `[@courtes2013guix]`, `[@walters2023ostree]`, `[@larsson2018flatpak]`, `[@flatpak2024installations]`, `[@distrobox2024docs]`, `[@oci2023imagespec]`
 * [[research/02-multi-base-layer-composition-and-dedup]]: `[@oci2023imagespec]`, `[@overlayfs2024kernel]`, `[@larsson2023composefs]`, `[@podman2024storage]`, `[@harter2016slacker]`, `[@chen2022starlight]`, `[@walters2023ostree]`
-* [[research/03-runtime-detachment-and-podman-isolation]]: `[@walsh2021podmaninpodman]`, `[@podman2024storage]`, `[@oci2023runtimespec]`, `[@podman2024quadlet]`
-* [[research/04-host-integration-desktop-and-security]]: `[@larsson2018flatpak]`, `[@distrobox2024docs]`, `[@podman2024quadlet]`, `[@oci2023runtimespec]`
+* [[research/03-runtime-detachment-and-podman-isolation]]: `[@walsh2021podmaninpodman]`, `[@podman2024storage]`, `[@podman2024containersconf]`, `[@oci2023runtimespec]`, `[@podman2024quadlet]`, `[@flatpak2024installations]`, `[@larsson2018flatpak]`, `[@bubblewrap2024docs]`, `[@crun2024docs]`
+* [[research/04-host-integration-desktop-and-security]]: `[@larsson2018flatpak]`, `[@flatpak2024installations]`, `[@bubblewrap2024docs]`, `[@crun2024docs]`, `[@larsson2023composefs]`, `[@distrobox2024docs]`, `[@podman2024quadlet]`, `[@podman2024containersconf]`, `[@oci2023runtimespec]`
 * [[research/05-reproducibility-caching-and-supply-chain]]: `[@dolstra2004nix]`, `[@lamb2022reproducible]`, `[@sigstore2024docs]`, `[@larsson2023composefs]`, `[@oci2023imagespec]`
-* [[research/06-benchmarking-and-evaluation-methodology]]: `[@harter2016slacker]`, `[@chen2022starlight]`, `[@podman2024storage]`, `[@larsson2023composefs]`, `[@walsh2021podmaninpodman]`
+* [[research/06-benchmarking-and-evaluation-methodology]]: `[@harter2016slacker]`, `[@chen2022starlight]`, `[@podman2024storage]`, `[@podman2024containersconf]`, `[@larsson2023composefs]`, `[@walsh2021podmaninpodman]`, `[@flatpak2024installations]`, `[@bubblewrap2024docs]`, `[@crun2024docs]`
 
 ## Optional Private PDF Submodule (`citations/pdfs/`)
 
